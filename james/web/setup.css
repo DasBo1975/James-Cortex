@@ -1,0 +1,21 @@
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#f1f5f2;color:#163936;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,56rem);display:grid;grid-template-columns:20rem 1fr;border:1px solid #d5e0dc;border-radius:1.6rem;overflow:hidden;background:white;margin:2rem auto;box-shadow:0 12px 50px #1138320b}
+aside,section{padding:clamp(1.35rem,4vw,2.7rem)}aside{background:#103e39;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.brand{display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:1rem;font-weight:720;font-size:1.3rem;letter-spacing:.03em}
+.brand b{font:italic 600 5rem/1.2 Georgia;color:#8ce3cb}.brand small{display:block;font-weight:400;font-size:1rem}.brand span{grid-column:1/-1;font-size:.68rem;letter-spacing:.06em;color:#aedfd2}
+#progress{margin-top:5rem;font-size:.9rem}.steps{display:flex;gap:.45rem}i{height:4px;flex:1;background:#53756f;border-radius:8px}i.on{background:#abf0d7}
+#lang{width:auto;display:block;margin-left:auto}h1{font-size:1.7rem;line-height:1.2;margin:1.6rem 0 .6rem}p{font-size:.96rem}section p{color:#4b6560}label{display:block;font-size:.9rem;font-weight:600;margin-top:1rem}
+input,select,textarea,button{width:100%;margin-top:.3rem;border:1px solid #abbfbb;border-radius:.65rem;background:white;padding:.7rem;font:inherit;color:inherit}
+button{color:white;background:#00695b;font-weight:600;cursor:pointer}button:disabled{opacity:.55}#result{color:#00695b}#result.error{color:#a13421}
+@media(max-width:740px){main{grid-template-columns:1fr;margin:1rem auto}.brand{max-width:16rem}.brand b{font-size:3.6rem}#progress{margin-top:1rem}}
+[hidden]{display:none!important}.light{background:#fff;color:#00695b;margin-top:.7rem}#rules{display:block;color:#56706b;font-weight:400;font-size:.85rem;margin-top:.45rem}input:focus-visible,button:focus-visible{outline:3px solid #41aa97;outline-offset:2px}
+#strength{margin:.65rem 0;font-size:.86rem;color:#953923}
+#strength small{display:block;color:#4b6560;font-size:.84rem}
+.track{background:#e5ece9;border-radius:4px;overflow:hidden;height:5px;margin-bottom:.3rem}
+.track div{width:25%;background:currentColor;height:100%}
+#strength[data-level="1"]{color:#925300}
+#strength[data-level="1"] .track div{width:50%}
+#strength[data-level="2"],#strength[data-level="3"]{color:#00695b}
+#strength[data-level="2"] .track div{width:75%}
+#strength[data-level="3"] .track div{width:100%}
+main,aside,section,form,label,select,input{min-width:0;max-width:100%}section{overflow-wrap:anywhere}button{white-space:normal;overflow-wrap:anywhere}

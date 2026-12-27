@@ -1,0 +1,21 @@
+[Unit]
+Description=James Cortex
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+User=james-core
+Group=james-core
+WorkingDirectory=/opt/james-core/current
+ExecStart=/usr/bin/python3 -B -m james.standalone
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/james-core
+[Install]
+WantedBy=multi-user.target

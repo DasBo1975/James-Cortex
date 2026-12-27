@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAMES CORTEX</title><link rel="stylesheet" href="/setup.css"><script defer src="/setup.js"></script></head>
+<body><main><aside><div class="brand"><b>J</b><div>JAMES CORTEX<small>Keep it simple.</small></div>
+<span>LOCAL · INDEPENDENT · INTELLIGENT</span></div>
+<p id="progress"></p><div class="steps"><i></i><i></i><i></i></div></aside>
+<section><select id="lang" aria-label="Deutsch / English"><option value="de">Deutsch</option><option value="en">English</option></select>
+<h1 id="heading"></h1><p id="subtitle"></p>
+<form id="wizard" hidden>
+<div id="login">
+<label id="pickBox" hidden><span data-i="pick"></span><select id="pick" autocomplete="username"></select></label>
+<label id="nameBox"><span data-i="user"></span><input id="username" autocomplete="username" maxlength="48"></label>
+<label><span data-i="password"></span><input type="password" id="pass" autocomplete="new-password"></label>
+<div id="strength" hidden aria-live="polite"><div class="track"><div></div></div><strong id="score"></strong><small id="tip"></small></div>
+<label id="againBox"><span data-i="again"></span><input type="password" id="again" autocomplete="new-password"></label>
+<p id="rules" data-i="format"></p></div>
+<div id="setup" hidden>
+<label><span data-i="assistant"></span><input id="name" value="James"></label>
+<label><span data-i="zone"></span><input id="zone"></label>
+<label><span data-i="store"></span><select id="db"><option value="sqlite" data-i="local"></option><option value="pg" data-i="remote"></option></select></label>
+<div id="pg" hidden><label>Host<input id="host"></label><label>Port<input type="number" id="port" value="5432"></label>
+<label><span data-i="dbname"></span><input id="database"></label>
+<label><span data-i="user"></span><input id="user"></label>
+<label><span data-i="password"></span><input type="password" id="password" autocomplete="off"></label>
+<label data-i="pem"></label><textarea id="pem" rows="2" aria-label="TLS PEM"></textarea>
+<p data-i="schema"></p></div></div>
+<p role="status" id="result"></p><button id="submit"></button><button class="light" type="button" id="skip" data-i="skip" hidden></button><button type="button" class="light" id="change" hidden></button></form></section></main></body></html>

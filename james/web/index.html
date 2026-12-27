@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAMES CORTEX · DasBo1975</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+  <script defer src="/voices.js"></script>
+</head>
+<body>
+  <aside id="rail">
+    <header class="brand"><span class="mark">J</span><div><strong>JAMES CORTEX</strong><br><small>Keep it simple.</small></div>
+      <small class="claim">LOCAL · INDEPENDENT · INTELLIGENT</small>
+    </header>
+    <button id="new">＋ Neues Gespräch</button>
+    <button id="currentChat" hidden><small>Aktives Gespräch</small><span id="currentTitle"></span></button>
+    <details id="conversations">
+      <summary>Gespräche <span id="chatCount"></span></summary>
+      <label class="sr" for="filter">Gespräche suchen</label>
+      <input id="filter" type="search" placeholder="Gespräche suchen">
+      <div class="chatActions">
+        <button id="markChats" data-ui="markChats"></button>
+        <button id="dropChats" hidden></button>
+        <button id="dropAll" hidden data-ui="dropAll"></button>
+      </div>
+      <small id="chatNote" role="status"></small>
+      <nav id="list" aria-label="Gespräche"></nav>
+    </details>
+    <div class="railGroup">Mein Bereich</div>
+    <button id="openMemory" data-ui="memLabel3"></button>
+    <button id="managePoints" hidden data-ui="deviceMenu"></button>
+    <button id="diagnostics" aria-controls="voiceView" data-ui="vdTitle"></button>
+    <button id="adminOpen">Einstellungen</button>
+    <button id="openHelp">Hilfe &amp; Hinweise</button>
+    <footer><a href="mailto:dasbo1975@outlook.de" style="color:inherit">DasBo1975</a><div class="releaseLine"><span data-ui="installedLabel"></span><span id="version"></span></div><button id="releaseOnline" data-ui="releaseOnline" hidden></button><button id="releaseCheck" style="font-size:.77rem" data-ui="checkFile" hidden></button><input id="releaseFile" type="file" accept=".json" hidden><div id="releaseStatus" role="status" hidden></div><button id="logout">Abmelden</button></footer>
+  </aside>
+  <section id="admin" aria-labelledby="adminTitle" hidden>
+    <div class="settingsWrap">
+    <header><button id="settingsMenu" aria-controls="rail" aria-expanded="false" data-ui="menu"></button><h2 id="adminTitle">Einstellungen</h2><button id="adminBack">Zum Chat</button></header>
+    <div id="sections" role="group" aria-labelledby="adminTitle"></div>
+    <section data-page="general">
+      <section id="myPreferences" hidden>
+        <h3 data-ui="myAccount"></h3>
+        <p id="myIdentity"></p>
+        <p id="myAccess" class="scope"></p>
+        <div class="general">
+          <label><span data-ui="myLanguage"></span>
+            <select id="myLanguage"><option value=""></option><option value="de">Deutsch</option><option value="en">English</option></select>
+          </label>
+        </div>
+        <p><button id="savePersonal" data-ui="savePersonal"></button> <span id="personalResult" role="status"></span></p>
+      </section>
+      <section id="installation">
+      <h3 data-ui="installation"></h3>
+      <p class="scope" data-ui="sharedHint"></p>
+      <div class="general">
+        <label><span data-ui="name"></span><input id="assistantName" autocomplete="off"></label>
+        <label><span data-ui="zone"></span><select id="zone"></select></label>
+        <label><span data-ui="defaultLanguage"></span><select id="language"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+      </div>
+      <p><button id="saveSettings">Speichern</button> <span id="settingsResult" role="status"></span></p>
+      <details><summary data-ui="sample"></summary>
+        <p data-ui="sampleHint"></p><button id="example" data-ui="preview"></button> <output id="exampleAnswer"></output>
+      </details>
+      </section>
+      <div id="adminTools"><p class="scope" data-ui="profileScope"></p><button id="edit" disabled>Persönlichkeit</button></div>
+    </section>
+    <section data-page="connections" hidden>
+      <h3 data-ui="connections"></h3>
+      <div id="connectionHome">
+        <button id="connectionAdd" class="addEntry" data-ui="connAdd"></button>
+        <div id="connectionTypes" hidden><h3 data-ui="connChoose"></h3><div id="typeButtons"></div></div>
+        <h3 data-ui="database"></h3>
+        <div id="systems"></div>
+        <h3 data-ui="software"></h3>
+        <div id="services"></div>
+        <p id="connEmpty" data-ui="connEmpty" class="scope"></p>
+        <p id="connStatus" role="status"></p>
+      </div>
+      <section id="connectionEditor" hidden>
+      <button id="connectionBack" data-ui="connBack"></button>
+      <h3 id="connectionHeading"></h3>
+      <section id="databasePanel" hidden>
+        <p class="scope" data-ui="dbHelp"></p>
+        <div class="general">
+          <label><span data-ui="connName"></span><input id="dbName" autocomplete="off"></label>
+          <label><span data-ui="dbPurpose"></span><input id="dbPurpose" autocomplete="off"></label>
+          <label><span data-ui="dbAddress"></span><input id="dbHost" autocomplete="off"></label>
+          <label><span data-ui="dbPort"></span><input id="dbPort" type="number" min="1" max="65535"></label>
+          <label><span data-ui="dbName"></span><input id="dbDatabase" autocomplete="off"></label>
+          <label><span data-broker="user"></span><input id="dbUser" autocomplete="off"></label>
+          <label><span data-broker="password"></span><input id="dbPass" type="password" autocomplete="new-password"></label>
+        </div>
+        <details><summary data-ui="srcCA"></summary><textarea id="dbCA" rows="4" spellcheck="false"></textarea>
+          <label class="choice"><input id="dbClear" type="checkbox"><span data-ui="dbClear"></span></label>
+        </details>
+        <button id="dbProbe" data-ui="check"></button>
+        <button id="dbSave" disabled data-ui="connSave"></button>
+        <p id="dbOutput" role="status"></p>
+      </section>
+      <section id="sourcesPanel" hidden>
+        <p data-ui="srcHint" class="scope"></p>
+        <select id="srcServer" hidden></select><select id="srcKind" hidden><option value="mcp">MCP</option><option value="hub">Hub</option></select>
+        <p id="srcCurrent"></p>
+        <label><span data-ui="srcName"></span><input id="srcName" autocomplete="off"></label>
+        <div class="general">
+          <label><span data-ui="srcURL"></span><input id="srcURL" type="url" autocomplete="off" placeholder="https://hub.example/mcp"></label>
+          <label><span data-ui="srcKey"></span><input id="srcKey" type="password" autocomplete="new-password"></label>
+        </div>
+        <label class="choice"><input id="srcClear" type="checkbox"><span data-ui="srcClear"></span></label>
+        <details><summary data-ui="srcCA"></summary><textarea id="srcCA" rows="4" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea></details>
+        <button id="srcProbe" data-ui="srcProbe"></button>
+        <p id="srcStatus" role="status"></p>
+        <fieldset id="srcChoices" hidden><legend data-ui="srcChoose"></legend><p class="scope" data-ui="srcTrust"></p><datalist id="srcGroupNames"></datalist><div id="srcTools"></div>
+          <label class="choice"><input id="srcShare" type="checkbox"><span data-ui="srcShare"></span></label>
+          <button id="srcSave" data-ui="srcSave"></button>
+        </fieldset>
+        <fieldset id="srcTester" hidden><legend data-ui="srcTestTitle"></legend>
+          <label><span data-ui="srcFunction"></span><select id="srcFunction"></select></label>
+          <div id="srcArgs"></div>
+          <button type="button" id="srcTest" data-ui="srcTest"></button>
+          <pre id="srcOutput" role="status"></pre>
+        </fieldset>
+        <button id="srcRemove" data-ui="srcRemove" hidden></button>
+      </section>
+      <section id="brokerPanel" hidden>
+        <div class="ioHead"><strong data-broker="title"></strong><button id="editIO" data-broker="edit"></button><button id="removeIO" data-broker="remove" hidden></button></div>
+        <p id="ioSummary"></p>
+        <div id="ioForm" hidden>
+          <div class="categoryLine">
+            <label for="ioTransport" data-ui="interface"></label>
+            <button type="button" class="helpDot" id="ioTransportInfo" aria-controls="ioTransportHelp" aria-expanded="false">i</button>
+          </div>
+          <select id="ioTransport"><option value="ws" data-ui="webSocket"></option><option value="simple" data-ui="simpleApi"></option></select>
+          <div id="ioTransportHelp" hidden><p data-ui="wsGuide"></p><p data-ui="simpleGuide"></p></div>
+          <div class="general">
+            <label><span data-broker="address"></span><input id="ioAddress" type="url" placeholder="https://iobroker.example:8087"></label>
+          </div>
+          <label class="choice"><input type="checkbox" id="ioAuth" checked><span data-broker="useAuth"></span></label>
+          <p data-broker="transport"></p>
+          <div class="general" id="credentials">
+            <label><span data-broker="user"></span><input id="ioUser" autocomplete="off"></label>
+            <label><span data-broker="password"></span><input type="password" id="ioPassword" autocomplete="off"></label>
+          </div>
+          <details id="ioCert"><summary data-broker="certificate"></summary><label><span data-broker="pem"></span><textarea id="ioPem" rows="4" spellcheck="false"></textarea></label></details>
+          <button id="discover" data-broker="login"></button>
+          <div class="categoryLine">
+            <label for="ioExpected" data-broker="category"></label>
+            <button type="button" class="helpDot" id="categoryInfo" aria-controls="categoryHelp" aria-expanded="false">i</button>
+          </div>
+          <div id="categoryHelp" hidden><strong data-broker="how"></strong><ol><li data-broker="h1"></li><li data-broker="h2"></li><li data-broker="h3"></li></ol></div>
+          <div class="categoryPicker">
+            <input id="ioExpected" autocomplete="off" value="enum.james" spellcheck="false" aria-describedby="categoryNote">
+            <button id="chooseCategory" type="button" aria-expanded="false" aria-controls="category" disabled>▾</button>
+            <div id="category" hidden></div>
+          </div>
+          <p id="categoryNote" data-broker="note"></p>
+          <button id="connect" disabled data-broker="load"></button>
+          <ul id="mapped"></ul>
+          <label class="choice"><input type="checkbox" id="ioContext"><span data-ui="ioContext"></span></label>
+          <button id="applyPoints" hidden data-broker="apply"></button>
+          <button id="cancelIO" data-broker="cancel"></button>
+        </div>
+        <p role="status" id="brokerResult"></p>
+      </section>
+      </section>
+    </section>
+    <section data-page="models" hidden>
+      <h3 data-ui="models"></h3>
+      <p id="modelAdminHint" data-ui="mAdmin"></p>
+      <div id="modelPanel" hidden>
+        <div class="settingsActions"><button id="addModelServer" class="addEntry" data-ui="mAdd"></button></div>
+        <p data-ui="mIntro"></p>
+        <details class="settingsSearch"><summary data-ui="mDiscover"></summary>
+          <p data-ui="mSearchHint"></p>
+          <div id="searchOptions">
+            <div class="general">
+              <label><span data-ui="mNet"></span><select id="modelNetwork"></select></label>
+              <label><span data-ui="mProtocol"></span><select id="modelScheme"><option value="both">HTTPS + HTTP</option><option value="https">HTTPS</option><option value="http">HTTP</option></select></label>
+            </div>
+            <div class="general" id="customScope" hidden>
+              <label><span data-ui="mOwnScope"></span><input id="modelRange" autocomplete="off" spellcheck="false" aria-describedby="rangeHint"></label>
+              <small id="rangeHint" data-ui="mRangeHint"></small>
+            </div>
+            <label class="modelToggle"><input type="checkbox" id="modelTypical" checked><span data-ui="mTypical"></span></label>
+            <small id="portDefaults"></small>
+            <div class="general"><label><span data-ui="mExtra"></span><input id="modelPort" autocomplete="off" spellcheck="false" aria-describedby="portHint"></label></div>
+            <small id="portHint" data-ui="mPortHint"></small>
+          </div>
+          <div class="settingsActions">
+            <button id="findModels" class="primary" data-ui="mFind"></button>
+            <button id="cancelSearch" data-ui="mStop" hidden></button>
+          </div>
+          <progress class="searchMeter" id="modelProgress" max="1" value="0" aria-labelledby="modelSearchStatus" hidden></progress>
+          <div id="modelSearchStatus" role="status" aria-live="polite"></div>
+          <div id="modelHits"></div>
+        </details>
+        <div id="modelEditor" class="modelCard" hidden>
+          <div class="general">
+            <label><span data-ui="mServerName"></span><input id="modelName" autocomplete="off"></label>
+            <label><span data-ui="mURL"></span><input id="modelURL" type="url" autocomplete="off" placeholder="https://server.local:8080"></label>
+          </div>
+          <label><span data-ui="mInterface"></span><select id="modelApi"><option value="auto" data-ui="mMode_auto"></option><option value="openai" data-ui="mMode_openai"></option><option value="ollama" data-ui="mMode_ollama"></option><option value="lmstudio" data-ui="mMode_lmstudio"></option><option value="kobold" data-ui="mMode_kobold"></option><option value="manual" data-ui="mMode_manual"></option></select></label>
+          <label id="manualWrap" hidden><span data-ui="mID"></span><input id="manualID" autocomplete="off"></label>
+          <details><summary style="color:#348cdf;cursor:pointer;padding:10px 0" data-ui="mGuide"></summary><p class="scope" id="modelGuide"></p><p class="scope" data-ui="mSecret"></p></details>
+          <label class="modelToggle"><input id="modelAuth" type="checkbox"><span data-ui="mUseAuth"></span></label>
+          <div class="general" id="modelLogin" hidden><label><span data-ui="mApiKey"></span><input type="password" id="modelKey" autocomplete="new-password"></label></div>
+          <p class="scope" data-ui="mProbeHint"></p>
+          <div class="modelBar"><button id="probeModels" data-ui="mProbe"></button><button id="cancelModels" data-broker="cancel"></button></div>
+          <div id="modelChoices"></div>
+          <button id="saveModels" class="primary" data-ui="mSave" hidden></button>
+        </div>
+        <div id="modelDefaultBox" class="modelCard" hidden>
+          <div class="general"><label><span data-ui="mDefault"></span><select id="defaultModel"></select></label></div>
+          <button id="saveDefault" data-ui="mSaveDefault"></button>
+        </div>
+        <div id="modelCards"></div>
+      </div>
+      <p id="modelResult" role="status" aria-live="polite"></p>
+    </section>
+    <section data-page="speech" hidden><h3 data-ui="speech"></h3><div id="vServices" class="vPanel"></div>
+      <button id="openSpeech" aria-controls="speech">Sprache &amp; Stimme</button>
+    </section>
+    <section data-page="satellites" hidden><h3 data-ui="satellites"></h3><div id="vSites" class="vPanel"></div></section>
+    <section data-page="manage" hidden>
+      <h3 data-ui="manage"></h3>
+      <details id="accounts" hidden><summary id="accountsTitle"></summary>
+        <p id="accountHint"></p>
+        <label><input id="registration" type="checkbox"> <span id="registrationLabel"></span></label>
+        <label><input id="listing" type="checkbox"> <span id="listingLabel"></span></label>
+        <small id="listingHint"></small>
+        <button id="createUser" class="addEntry"></button><div id="accountForm" hidden></div><div id="accountRows"></div><p role="status" id="accountResult"></p>
+      </details>
+      <p data-ui="operations"></p>
+    </section>
+    </div>
+  </section>
+  <main>
+    <header>
+      <button id="menu" aria-controls="rail" aria-expanded="false">Menü</button>
+      <strong id="localLabel" hidden>Lokaler Betrieb · ohne Modell</strong>
+      <label><span data-ui="mModel"></span><select id="model"></select></label>
+      <label><span data-ui="mLimit"></span><input id="limit" type="number" min="16" value="512"></label>
+    </header>
+    <section id="feed" aria-label="Unterhaltung">
+      <div id="empty"><h1>Was liegt an?</h1>
+        <p>Dieses Gespräch beginnt mit einem leeren Verlauf.</p></div>
+      <div id="turns"></div>
+    </section>
+    <section id="compose">
+      <div id="feedback" role="status" aria-live="polite" hidden></div>
+      <div id="status" role="status">Verbindung wird geprüft …</div>
+      <div id="vChat" hidden><select id="vLocation"></select><button id="vTalk"></button><span id="vHint" role="status"></span><audio id="vSound" controls hidden></audio></div>
+      <form><textarea id="question" placeholder="Schreib James eine Nachricht …" rows="3" aria-label="Nachricht" required></textarea>
+        <button id="send" disabled>Senden ↑</button><button type="button" id="stop" hidden>Stopp ■</button>
+      </form>
+      <footer><div id="connections" aria-label="Verbindungsstatus"></div>Enter sendet · Umschalt + Enter für eine neue Zeile</footer>
+    </section>
+    <section id="voiceView" aria-labelledby="voiceTitle" hidden>
+      <header>
+        <button id="voiceBack" data-ui="vdBack"></button>
+        <button id="voiceRefresh" data-ui="vdRefresh"></button>
+      </header>
+      <div id="voiceScroll">
+        <div class="vWrap">
+          <div class="vIntro">
+            <div><small>JAMES CORTEX</small><h1 id="voiceTitle" tabindex="-1" data-ui="vdTitle"></h1></div>
+            <label><span data-ui="vdSatellite"></span><select id="voiceFilter"></select></label>
+          </div>
+          <p class="vNote" data-ui="vdNote"></p>
+          <p id="voiceStatus" role="status"></p>
+          <div id="voiceList"></div>
+        </div>
+      </div>
+    </section>
+    <section id="library" hidden aria-labelledby="memoryTitle">
+      <header class="memHead">
+        <button id="memMenu" aria-controls="rail" aria-expanded="false"><span data-ui="memLabel0"></span></button>
+        <button id="closeMemory"><span data-ui="memLabel1"></span></button>
+        <button id="refreshMemory"><span data-ui="memLabel2"></span></button>
+      </header>
+      <div id="memScroll">
+        <div class="memWrap">
+          <div class="memTitle">
+            <div><small>JAMES CORTEX</small><h1 id="memoryTitle" tabindex="-1"><span data-ui="memLabel3"></span></h1></div>
+            <button id="addMemory"><span data-ui="memLabel4"></span></button>
+          </div>
+          <div id="memOverview">
+            <nav id="memTabs" data-mem-attr="aria-label" data-mem-key="memHint0">
+              <button data-area="active" aria-pressed="true"><span data-ui="memLabel5"></span> <span></span></button>
+              <button data-area="house" aria-pressed="false"><span data-ui="memHouse"></span> <span></span></button>
+              <button data-area="proposal" aria-pressed="false"><span data-ui="memLabel6"></span> <span></span></button>
+              <button data-area="solution" aria-pressed="false"><span data-ui="memLabel7"></span> <span></span></button>
+              <button data-area="legacy" aria-pressed="false"><span data-ui="memLabel8"></span> <span></span></button>
+              <button data-area="rules" aria-pressed="false"><span data-ui="memLabel9"></span></button>
+            </nav>
+            <p id="memIntro"></p>
+            <section id="learnPanel" data-mem-attr="aria-label" data-mem-key="memHint1" hidden>
+              <label><span data-ui="memAuthor"></span><input id="memAuthor" autocomplete="off"></label>
+              <div id="learnChoices"></div>
+              <details><summary><span data-ui="memLabel10"></span></summary>
+                <p><b><span data-ui="memLabel11"></span></b> <span data-ui="memLabel12"></span></p>
+                <p><b><span data-ui="memLabel13"></span></b> <span data-ui="memLabel14"></span></p>
+                <p><b><span data-ui="memLabel15"></span></b> <span data-ui="memLabel16"></span></p>
+                <p><b><span data-ui="memLabel17"></span></b> <span data-ui="memLabel18"></span></p>
+              </details>
+              <p><span data-ui="memLabel19"></span></p>
+              <div class="memBar"><button id="ruleSave" class="primary" disabled><span data-ui="memLabel20"></span></button>
+              <button id="ruleReset"><span data-ui="memLabel21"></span></button></div>
+            </section>
+            <div class="memTools">
+              <label><span data-ui="memLabel22"></span><input type="search" id="memQuery" data-mem-attr="placeholder" data-mem-key="memHint2"></label>
+              <label><span data-ui="memLabel23"></span><select id="memTopic"><option value="" data-ui="memLabel24"></option></select></label>
+              <label><span data-ui="memLabel25"></span><select id="memPerson"><option value="" data-ui="memLabel26"></option></select></label>
+              <label><span data-ui="memLabel27"></span><select id="memGroup"><option value="topic" data-ui="memLabel23"></option>
+                <option value="owner" data-ui="memLabel25"></option><option value="" data-ui="memLabel28"></option></select></label>
+              <label><span data-ui="memLabel29"></span><select id="memOrder"><option value="recent" data-ui="memLabel30"></option>
+                <option value="oldest" data-ui="memLabel31"></option><option value="title" data-ui="memLabel32"></option></select></label>
+            </div>
+            <div id="memActions" class="memBar">
+              <span id="memRange"></span><button id="memReset"><span data-ui="memLabel33"></span></button>
+            </div>
+            <div id="memBulk" hidden>
+              <label><input id="memAll" type="checkbox"> <span data-ui="memLabel34"></span></label>
+              <button id="memReview"><span data-ui="memLabel35"></span></button>
+            </div>
+          </div>
+          <div id="memNotice" role="status"></div>
+          <div id="memRows"></div>
+          <div id="memPages" class="memBar" hidden>
+            <label><span data-ui="memLabel36"></span> <select id="memSize"><option>25</option><option>50</option><option>100</option></select></label>
+            <div><button id="memPrev" data-mem-attr="aria-label" data-mem-key="memHint3">←</button><span id="memPage"></span>
+              <button id="memNext" data-mem-attr="aria-label" data-mem-key="memHint4">→</button></div>
+          </div>
+          <section id="memEditor" hidden>
+            <h2 id="memHeading"></h2>
+            <label><span data-ui="memLabel37"></span> <select id="memKind"><option value="personal" data-ui="memLabel38"></option>
+                <option value="house" data-ui="memHouse"></option>
+                <option value="solution" data-ui="memLabel39"></option></select>
+            </label>
+            <div id="memRelations">
+              <label><span data-ui="memLabel40"></span><input id="memSubjects" autocomplete="off" data-mem-attr="placeholder" data-mem-key="memHint5"></label>
+              <div id="memNames" class="memBar"></div>
+              <p><span data-ui="memLabel41"></span></p>
+            </div>
+            <label><span data-ui="memLabel42"></span><select id="memPrivacy"><option value="normal" data-ui="memLabel43"></option><option value="private" data-ui="memLabel44"></option></select></label>
+            <p id="memScope"></p>
+            <p><b><span data-ui="memLabel45"></span></b> <span data-ui="memLabel46"></span></p>
+            <label><span data-ui="memLabel23"></span><input id="memCategory" maxlength="64" list="memSuggestions" data-mem-attr="placeholder" data-mem-key="memHint6"></label>
+            <datalist id="memSuggestions"></datalist>
+            <label><span data-ui="memLabel47"></span><textarea id="memText" rows="6" maxlength="1500" data-mem-attr="placeholder" data-mem-key="memHint7"></textarea></label>
+            <p><span data-ui="memLabel48"></span></p>
+            <div class="memBar"><button id="memCancel"><span data-ui="memLabel49"></span></button><button id="memSave"><span data-ui="memLabel50"></span></button></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="help" class="guide" aria-labelledby="helpTitle">
+    <header><h2 id="helpTitle" data-ui="openHelp"></h2><button id="closeHelp" data-ui="close"></button></header>
+    <p data-ui="chatHelp"></p>
+    <details open><summary data-ui="connections"></summary>
+      <p data-ui="connectionHelp"></p><p data-ui="hint"></p>
+    </details>
+    <details><summary data-broker="how"></summary>
+      <ol><li data-broker="h1"></li><li data-broker="h2"></li><li data-broker="h3"></li></ol>
+      <p data-broker="note"></p>
+    </details>
+    <details><summary data-ui="manage"></summary><p data-ui="adminHelp"></p></details>
+  </dialog>
+  <dialog id="profile" aria-labelledby="heading">
+    <header><strong id="heading">Persönlichkeit</strong>
+      <button id="close" aria-label="Schließen">Schließen</button></header>
+    <p>Für alle Modelle und Gespräche ab der nächsten Nachricht. Keine Zugangsdaten eintragen.</p>
+    <label>Version<select id="revision"></select></label>
+    <label>Bereich<select id="file"></select></label>
+    <textarea id="draft" rows="7" aria-label="Inhalt der Profildatei" spellcheck="false"></textarea>
+    <div id="size"></div>
+    <details><summary>Technische Grenzen</summary><p id="scope"></p></details>
+    <p id="notice" role="status"></p>
+    <button id="save">Änderungen speichern</button>
+  </dialog>
+  <dialog id="devices" aria-labelledby="deviceTitle">
+    <header>
+      <button id="roomBack" data-ui="backDevices" hidden>← Übersicht</button>
+      <h2 id="deviceTitle">Geräte</h2>
+      <button id="roomManage" data-ui="roomsLabel">Räume</button>
+      <button id="syncPoints" data-ui="refreshDevices">Aktualisieren</button>
+      <button id="closePoints" aria-label="Geräteverwaltung schließen">×</button>
+    </header>
+    <div id="pointStatus" role="status"></div>
+    <div id="roomBody"></div>
+  </dialog>
+  <dialog id="speech" aria-labelledby="speechTitle">
+    <header><strong id="speechTitle">Sprache &amp; Stimme</strong>
+      <button id="speechClose" aria-label="Sprachverwaltung schließen">Schließen</button></header>
+    <p id="speechActive"></p>
+    <div class="speechRow"><label>Sprachdienst<select id="engine">
+      <option value="piper">Piper</option><option value="supertonic">Supertonic 3</option>
+    </select></label><button id="speechRefresh">Status prüfen</button></div>
+    <div id="speechState" role="status"></div>
+    <div class="speechRow"><label>Ausgabesprache<select id="language"></select></label>
+      <label>Stimme<select id="speaker"></select></label></div>
+    <div id="speechParams"></div>
+    <label>Hörprobe <textarea id="speechText" maxlength="500" rows="3">Guten Morgen. Wie kann ich dir heute helfen?</textarea></label>
+    <div class="speechRow"><button id="preview">Anhören</button>
+      <audio controls id="listen" aria-label="Hörprobe"></audio></div>
+    <details id="m5Sample">
+      <summary>Fremdwörter mit Supertonic M5 vergleichen</summary>
+      <label>Vergleichstext
+        <select id="m5Context">
+          <option value="list">Einzelwörter ab „Standby“</option>
+          <option value="short">Die Kaffeemaschine ist im Standby.</option>
+          <option value="long">Die Kaffeemaschine befindet sich im Standby.</option>
+        </select>
+      </label>
+      <div class="speechRow"><button id="m5De">M5 · Deutsch</button>
+        <button id="m5Na">M5 · Sprachneutral (na)</button></div>
+      <p>Feste Hörprobe mit Tempo 1,05. Die Auswahl oben bleibt erhalten. Der Vergleich lässt sich nicht als Voreinstellung speichern.</p>
+    </details>
+    <p>Nur im Browser hörbar. Erst Speichern ändert die Ausgabe an den Sprachsatelliten. Die Sprache bestimmt die Aussprache und übersetzt den Text nicht.</p>
+    <div id="speechNote" role="status"></div>
+    <div class="speechRow"><button id="speechReset">Standard wiederherstellen</button>
+      <button id="speechSave">Speichern</button></div>
+  </dialog>
+</body></html>
