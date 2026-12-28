@@ -1,6 +1,6 @@
-# James Cortex · 0.4.0-beta1 · Release candidate
+# James Cortex · 0.4.0-beta1
 
-DE · Lokaler Betrieb mit SQLite, optionales PostgreSQL, Benutzerkonten, Geräte, Konversationen, Gedächtnis, Modelle und Sprachdienste. Neu im Paketentwurf sind geprüfte Installationsdateien, manuelle GitHub-Prüfung und lokaler Versionsvergleich und eine Sicherung vor dem Update. Bereits konfigurierte ioBroker-Pfade bleiben erhalten. Neue Vorschläge verwenden 0_userdata.0.Home-Services.JamesCortex. Gelegentlich unvollständige Spracherkennung bleibt offen.
+DE · Lokaler Betrieb mit SQLite, optionales PostgreSQL, Benutzerkonten, Geräte, Konversationen, Gedächtnis, Modelle und Sprachdienste. Das Paket enthält geprüfte Installationsdateien und unterstützt die manuelle Versionsprüfung über GitHub, den lokalen Versionsvergleich und die Sicherung vor dem Update. Bereits konfigurierte ioBroker-Pfade bleiben erhalten. Neue Vorschläge verwenden 0_userdata.0.Home-Services.JamesCortex. Gelegentlich unvollständige Spracherkennung bleibt offen.
 
 EN · Local SQLite operation, optional PostgreSQL, accounts, devices, conversations, memory, models and speech services. Packaging adds verified installer files, manual GitHub checks, local version comparison and a pre-upgrade backup. Configured ioBroker paths remain unchanged. The new suggested path is 0_userdata.0.Home-Services.JamesCortex. Occasional incomplete speech recognition remains under investigation.
 
@@ -12,6 +12,6 @@ Systemabhängigkeiten aus Debian / Dependencies installed separately from Debian
 
 ## Hinweise zur Ausgabe / Release notes
 
-**DE** Die unabhängige Installation aus dem öffentlichen Release und die Updateprüfung mit realen öffentlichen Daten stehen noch aus. Automatisches Lernen aus gewöhnlichen Gesprächen und eine automatische Migration bestehender Installationen sind kein Bestandteil dieser Ausgabe.
+**DE** Automatisches Lernen aus gewöhnlichen Gesprächen und eine automatische Migration bestehender Installationen sind kein Bestandteil dieser Ausgabe.
 
-**EN** Independent installation from the public release and update checks against live public release data are pending. This release does not provide automatic learning from ordinary conversations or automatic migration of existing installations.
+**EN** This release does not provide automatic learning from ordinary conversations or automatic migration of existing installations.

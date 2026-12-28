@@ -4,7 +4,7 @@
 
 ## Deutsch · Installation und Betrieb
 
-Debian 13 mit systemd, DNS und Paketquellen. Als root den [Einzeiler](README.md#1--installieren) ausführen, nachdem du ihn mit **INSTALL.txt** des zugehörigen Releases und der unabhängig geprüften Paketprüfsumme abgeglichen hast. Nur veröffentlichte Pakete verwenden. [Installation, Sicherung und Updates](OPERATIONS.md) · [Änderungen](CHANGELOG.md)
+Debian 13 mit systemd, DNS und Paketquellen. Als root den [Einzeiler](README.md#1--installieren) ausführen, nachdem du ihn mit **INSTALL.txt** des zugehörigen Releases und der unabhängig geprüften Paketprüfsumme abgeglichen hast. Verwende das Debian-Paket aus dem passenden GitHub-Release. [Installation, Sicherung und Updates](OPERATIONS.md) · [Änderungen](CHANGELOG.md)
 
 1. Der Installer findet die lokale IPv4-Adresse. Bei mehreren Adressen zuerst `export JAMES_ADDRESS=192.168.1.50` mit der richtigen Serveradresse ausführen. Die Adresse im DHCP reservieren. Standardport **8443/TCP**. Bei Konflikten bricht die Erstinstallation vor der Kontoanlage ab. Belegung mit `ss -ltnp` prüfen. Keine fremden Dienste ungeprüft abschalten.
 2. Die im Terminal angezeigte Adresse **https://SERVER-IP:8443/** am PC, Smartphone oder Tablet im selben vertrauenswürdigen Netz öffnen. Beispiel https://192.168.1.50:8443/ – die tatsächliche IP einsetzen. Lokaler HTTPS-Test im Installer, WLAN-Isolation, Routing und Firewall bei Problemen vom Endgerät aus prüfen. Nur im vorgesehenen LAN zulassen, keine Internet-Portfreigabe.
@@ -16,7 +16,7 @@ Debian 13 mit systemd, DNS und Paketquellen. Als root den [Einzeiler](README.md#
 
 ## English · Installation and operation
 
-Debian 13 with systemd, DNS and package repositories. Compare the [command](README.en.md#1--install) with the matching **INSTALL.txt** and an independently verified package hash before running it as root. Use published packages only. [Installation, backups and updates](OPERATIONS.md) · [Changes](CHANGELOG.md)
+Debian 13 with systemd, DNS and package repositories. Compare the [command](README.en.md#1--install) with the matching **INSTALL.txt** and an independently verified package hash before running it as root. Use the Debian package from the matching GitHub release. [Installation, backups and updates](OPERATIONS.md) · [Changes](CHANGELOG.md)
 
 1. The installer detects the local IPv4 address. With multiple addresses, run `export JAMES_ADDRESS=192.168.1.50` first using the actual address. Reserve it in DHCP. The default port is **8443/TCP**. If occupied, initial installation stops before account creation. Inspect with `ss -ltnp`. Do not stop unrelated services.
 2. Open **https://SERVER-IP:8443/** as displayed in the terminal on a PC, smartphone or tablet on the trusted LAN. For example, replace the IP in https://192.168.1.50:8443/ with your server address. The installer checks HTTPS locally. Check client routing, Wi-Fi isolation and firewall rules if needed. Restrict access to your intended LAN. Do not forward the port to the internet.

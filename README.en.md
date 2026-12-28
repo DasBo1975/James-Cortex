@@ -10,7 +10,10 @@
 
 **[Deutsch](README.md) · [English](README.en.md)** &nbsp; | &nbsp; [Releases](https://github.com/DasBo1975/James-Cortex/releases) · [Changelog](CHANGELOG.md)
 
-**James Cortex is a local-first, self-hosted voice and smart-home assistant.** Start with a browser and a local database. Choose your own devices, speech services, models and information sources. You can connect and replace each of them independently.
+**James Cortex is a local-first, self-hosted voice and smart-home assistant.** Its modular platform runs independently on your server and includes a web interface, user management and a local SQLite database. Choose the devices, models, speech services and information sources that fit your needs. You can set up each connection independently.
+
+- **Available today** · Connect devices directly through ioBroker. Use the Model Context Protocol (MCP) to connect other compatible software through individual MCP servers or multiple hubs.
+- **Planned** · Direct device integrations for Home Assistant and Homematic CCU3.
 
 “Is the studio light still on?” With a configured light, James can answer directly from the current device state. For “How do the readings in the studio fit together?” James can collect the relevant values and ask your model to interpret them.
 
@@ -18,9 +21,9 @@
 
 ## 1 · Install
 
-Use **Debian 13 with systemd, a reachable IPv4 address and a current browser**. A tested starting point for the main service is 2 vCPUs, 2 GiB RAM and 12 GiB storage. Installation requires access to Debian package repositories and GitHub. You need no ioBroker instance, language model or separate database server to get started.
+Use **Debian 13 with systemd, a reachable IPv4 address and a current browser**. A tested starting point for the main service is 2 vCPUs, 2 GiB RAM and 12 GiB storage. Installation requires access to Debian package repositories and GitHub. Start with built-in SQLite and add services in your browser as needed.
 
-Open [Releases](https://github.com/DasBo1975/James-Cortex/releases). Only run the command below if the corresponding package has been published. Compare it with **INSTALL.txt** for that release and verify the package checksum through a second trusted channel. Run the entire line as **root** in the Debian console.
+Open [Releases](https://github.com/DasBo1975/James-Cortex/releases). Select the version shown in the command below and compare the command with **INSTALL.txt** for that release and verify the package checksum through a second trusted channel. Run the entire line as **root** in the Debian console.
 
 <!-- install:start -->
 ```bash

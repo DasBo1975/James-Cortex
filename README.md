@@ -10,7 +10,10 @@
 
 **[Deutsch](README.md) · [English](README.en.md)** &nbsp; | &nbsp; [Releases](https://github.com/DasBo1975/James-Cortex/releases) · [Changelog](CHANGELOG.md)
 
-**James Cortex ist ein eigenständiger Sprach- und Smart-Home-Assistent für deinen eigenen Server.** Du kannst mit einem Browser und einer lokalen Datenbank beginnen. Geräte, Sprachdienste, Modelle und Informationsquellen wählst du selbst. Du kannst sie einzeln ergänzen und wechseln.
+**James Cortex ist eine eigenständige, modular erweiterbare Assistentenplattform für Sprache und Smart Home auf deinem eigenen Server.** Die Grundinstallation bringt die Weboberfläche, Benutzerverwaltung und eine lokale SQLite-Datenbank mit. Du entscheidest, welche Geräte, Modelle, Sprachdienste und Informationsquellen du einbindest. Jede Anbindung lässt sich unabhängig von den anderen einrichten.
+
+- **Heute verfügbar** · Geräte direkt über ioBroker verbinden. Über das Model Context Protocol (MCP) bindest du weitere kompatible Software ein, wahlweise über einzelne MCP-Server oder mehrere Hubs.
+- **Geplant** · Direkte Geräteanbindungen für Home Assistant und Homematic CCU3.
 
 „Ist das Licht im Studio noch an?“ beantwortet James bei eingerichteter Lampe direkt aus dem aktuellen Gerätezustand. Für „Wie passen die Messwerte im Studio zusammen?“ kann er die relevanten Werte zusammenstellen und deinem Modell zur Auswertung geben.
 
@@ -18,9 +21,9 @@
 
 ## 1 · Installieren
 
-Du brauchst einen Rechner oder Container mit **Debian 13, systemd, einer erreichbaren IPv4-Adresse und einem aktuellen Browser**. Für den Hauptdienst hat sich eine Ausstattung mit 2 vCPU, 2 GiB RAM und 12 GiB Speicher bewährt. Die Installation benötigt Zugriff auf Debian-Paketquellen und GitHub. Du brauchst weder ioBroker noch ein Sprachmodell oder einen zusätzlichen Datenbankserver.
+Du brauchst einen Rechner oder Container mit **Debian 13, systemd, einer erreichbaren IPv4-Adresse und einem aktuellen Browser**. Für den Hauptdienst hat sich eine Ausstattung mit 2 vCPU, 2 GiB RAM und 12 GiB Speicher bewährt. Die Installation benötigt Zugriff auf Debian-Paketquellen und GitHub. Die Grundinstallation startet mit SQLite. Weitere Dienste richtest du nach Bedarf im Browser ein.
 
-Öffne die [Releases](https://github.com/DasBo1975/James-Cortex/releases). Verwende den folgenden Befehl nur, wenn das zugehörige Paket veröffentlicht ist. Vergleiche ihn mit **INSTALL.txt** dieser Ausgabe und prüfe die Paketprüfsumme über einen vertrauenswürdigen zweiten Weg. Führe die vollständige Zeile als **root** in der Debian-Konsole aus.
+Öffne die [Releases](https://github.com/DasBo1975/James-Cortex/releases). Wähle die im Befehl angegebene Version und vergleiche den Befehl mit **INSTALL.txt** dieser Ausgabe und prüfe die Paketprüfsumme über einen vertrauenswürdigen zweiten Weg. Führe die vollständige Zeile als **root** in der Debian-Konsole aus.
 
 <!-- install:start -->
 ```bash
