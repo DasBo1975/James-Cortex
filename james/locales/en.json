@@ -716,7 +716,6 @@
     "vDraft": "Send or save the draft first.",
     "vPeer": "Bridge public client certificate (PEM)",
     "vSerial": "Bridge satellite identifier",
-    "vUser": "Active non-administrator account",
     "vBridgeHelp": "The bridge connects to this Core. Match the ID exactly. Assign a dedicated limited account. Import only the public client certificate. The bridge must trust the James HTTPS certificate. All bridges share one listening port, opened only on activation. Whisper and Piper run on the bridge. Choose Supertonic as default output to use it. Other browser output services do not replace bridge Piper.",
     "vSeen": "Last contact",
     "vEmptyService": "Add speech recognition or a voice, then choose the default services.",

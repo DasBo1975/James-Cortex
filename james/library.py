@@ -52,7 +52,7 @@ def record(row):
 class Library(Memory):
     def __init__(self,store,uid,author,admin=False):
         self.store=self.personal_store=store
-        self.account='user:'+str(int(uid))
+        self.account=None if uid is None else 'user:'+str(int(uid))
         self.fallback=author
         self.admin=admin
 

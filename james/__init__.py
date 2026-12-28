@@ -1,2 +1,2 @@
 """JAMES CORTEX · DasBo1975."""
-VERSION = "0.4.0-beta2"
+VERSION = "0.4.0-beta3"

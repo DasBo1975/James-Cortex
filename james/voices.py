@@ -68,8 +68,7 @@ class Voices:
                 else:
                     continue
                 rows.append(dict(item,id=key))
-            from .voice_bridge import accounts_allowed
-            return dict(accounts=accounts_allowed() if admin and self.bridge else {},items=rows,defaults=self.cfg['defaults'],rooms=self.rooms() if admin else [],
+            return dict(items=rows,defaults=self.cfg['defaults'],rooms=self.rooms() if admin else [],
                         networks=list(routes()) if admin else [])
 
     def save(self,d):
@@ -94,12 +93,14 @@ class Voices:
                 if old and bool(old.get('serial'))!=bool(d.get('serial')):
                     raise ValueError()
                 if d.get('serial'):
-                    from .voice_bridge import pin, accounts_allowed
+                    from .voice_bridge import pin
                     peer=d.get('peer') or old.get('peer')
                     pin(peer)
-                    if int(d['uid']) not in accounts_allowed() or not 1024<=int(d['port'])<=65535:
+                    if not 1024<=int(d['port'])<=65535:
                         raise ValueError()
-                    item=dict(serial=d['serial'].strip(),peer=peer,port=int(d['port']),uid=int(d['uid']),url='')
+                    item=dict(serial=d['serial'].strip(),peer=peer,port=int(d['port']),url='')
+                    if 'uid' in old:
+                        item['uid']=old['uid']
                     if old.get('piper') and peer==old.get('peer'):
                         item['piper']=old['piper']
                     if not item['serial'] or old and old['serial']!=item['serial']:

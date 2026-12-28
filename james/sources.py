@@ -2,7 +2,7 @@
 from urllib.parse import urlsplit
 import hashlib, http.client, json, os, re, secrets, ssl, threading, time
 from . import accounts, context, reads
-from .selection import actor
+from .selection import actor, SatelliteAccess
 from .hub import Hub, Denied, Unclear, Failed
 from .inference import Job
 from .model_transport import LocalTarget
@@ -185,6 +185,8 @@ class Sources:
     def permitted(self,cfg,uid):
         if not cfg or uid is None or not any(c is cfg for c in self.servers.values()):
             return False
+        if isinstance(uid,SatelliteAccess):
+            return cfg.get('shared') is True and uid.level() in ('read','control')
         with accounts.db() as db:
             row=db.execute("SELECT admin,devices FROM users WHERE id=? AND status='active'",(uid,)).fetchone()
         return bool(row and (row['admin'] or (cfg['shared'] and row['devices'] in ('read','control'))))

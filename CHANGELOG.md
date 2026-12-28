@@ -1,3 +1,9 @@
+# James Cortex · 0.4.0-beta3
+
+DE · Neue Sprachsatelliten verwenden das gemeinsame James-Profil ohne Kontozuordnung. Bestehende Kontobeschränkungen bleiben erhalten. Korrekturen zur Wiederverwendung einer fest gebundenen SSH-Modellverbindung und einer dienstverwalteten Supertonic-Clientidentität.
+
+EN · New voice satellites share the James profile without requiring user accounts. Existing account restrictions remain in effect. Fixes for reusing a pinned SSH model connection and a service-managed Supertonic client identity.
+
 # James Cortex · 0.4.0-beta2
 
 DE · Direkte ioBroker-Anbindung über eigenständiges WS, integriertes Pure WebSocket oder Socket.IO und Simple-API. Bewusste Kontowahl. Eingangsmeldungen ohne Schaltbestätigung verhindern die Einrichtung nicht mehr. Die Rücklesekontrolle für Aktionen bleibt erhalten.

@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer
 from types import SimpleNamespace
 from . import accounts, speech, voice_io
 from .core import Core
-from .selection import actor
+from .selection import actor, SatelliteAccess
 from .server import Handler
 from .store import Store
 
@@ -37,7 +37,7 @@ class Receiver(Handler):
             bridge=self.server.bridge
             digest=hashlib.sha256(self.connection.getpeercert(binary_form=True)).hexdigest()
             key,row=bridge.resolve(d['satellite'],digest)
-            token=actor.set(row['uid'])
+            token=actor.set(SatelliteAccess(bridge,key,row))
             try:
                 self.server=SimpleNamespace(core=bridge.session(key,row))
                 d['satellite']=key
@@ -103,7 +103,7 @@ class Bridge:
     def resolve(self,serial,digest):
         for key,row in self.core.voices.cfg['items'].items():
             if row.get('serial') and row['serial']==serial and row['enabled'] and pin(row['peer'])==digest:
-                if row['uid'] not in accounts_allowed():
+                if 'uid' in row and row['uid'] not in accounts_allowed():
                     break
                 self.core.voices.satellite(key,True,True)
                 self.seen[key]=time.time()
@@ -111,7 +111,7 @@ class Bridge:
         raise PermissionError()
 
     def directory(self,key,row):
-        return self.core.voices.path.parent/'satellites'/key/str(row['uid'])/pin(row['peer'])
+        return self.core.voices.path.parent/'satellites'/key/str(row.get('uid','channel'))/pin(row['peer'])
 
     def diagnostics(self,key,row):
         # Do not create a session or change a chat binding for a read-only view.
@@ -120,16 +120,16 @@ class Bridge:
 
     def session(self,key,row):
         with self.lock:
-            identity=(key,row['uid'],pin(row['peer']))
+            identity=(key,row.get('uid'),pin(row['peer']))
             if identity not in self.sessions:
                 directory=self.directory(key,row)
                 directory.mkdir(mode=0o700,parents=True,exist_ok=True)
-                self.sessions[identity]=Core(Store(directory/'local.sqlite'),dict(models=[]),'')
+                self.sessions[identity]=Core(Store(directory/'local.sqlite'),dict(models=[]),'',profile=self.core.profile)
             core=self.sessions[identity]
             if self.core.memory:
                 from .library import Library
-                core.memory=Library(self.core.store,row['uid'],'')
-                core.memory.personal_store=SimpleNamespace(path=self.core.voices.path.parent/'members'/str(row['uid'])/'local.sqlite')
+                core.memory=Library(self.core.store,None,'')
+                core.memory.personal_store=core.store
             core.registry=self.core.registry
             core.settings=self.core.settings
             core.sources=self.core.sources

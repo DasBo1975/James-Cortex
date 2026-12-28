@@ -8,6 +8,30 @@ from .direct import Direct, capabilities, sender, input_valid
 from .hub import Denied
 
 
+class SatelliteAccess:
+    # Created only after mutual TLS and serial verification. Recheck before writing.
+    def __init__(self,bridge,key,row):
+        self.bridge,self.key,self.row=bridge,key,row
+
+    def level(self):
+        row=self.bridge.core.voices.cfg['items'].get(self.key)
+        if row is not self.row or not row.get('enabled') or not row.get('serial'):
+            return 'none'
+        if 'uid' in row:  # Existing installations retain their previous restrictions.
+            from .voice_bridge import accounts_allowed
+            if row['uid'] not in accounts_allowed():
+                return 'none'
+            return accounts.access(row['uid'])
+        return 'control'  # Only the grants in the shared selection apply.
+
+
+def access_level():
+    who=actor.get()
+    if isinstance(who,SatelliteAccess):
+        return who.level()
+    return accounts.access(who) if who is not None else 'control'
+
+
 class Selection:
     def __init__(self,store,api):
         self.store,self.api=store,api
@@ -152,7 +176,7 @@ class Selection:
             db.execute('INSERT INTO room_meta VALUES(1,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body',(json.dumps(meta),))
 
     def reserve(self,turn,revision,key):
-        if actor.get() is not None and accounts.access(actor.get())!='control':
+        if access_level()!='control':
             return False
         with self.store.db() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -163,7 +187,7 @@ class Selection:
 
     def __call__(self,job):
         revision,rows=self.current()
-        level=accounts.access(actor.get()) if actor.get() is not None else 'control'
+        level=access_level()
         grants={k:v['grant'] for k,v in rows.items() if v['grant'] and level!='none'}
         if level=='read':
             grants={k:dict(g,write=False,dim=False) for k,g in grants.items()}

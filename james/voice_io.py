@@ -1,6 +1,9 @@
 """Local speech adapters. No assistant, device commands or persistent audio here."""
 import http.client
 import io
+import os
+import ssl
+from pathlib import Path
 import json
 import time
 import wave
@@ -21,8 +24,19 @@ def address(url):
     return f'{u.scheme}://{u.hostname}:{u.port}'
 
 
+def speech_context(item):
+    # The operator binding is outside the editable voice configuration.
+    bound=os.environ.get('JAMES_TTS_CREDENTIAL_ENDPOINT')
+    if bound and bound==item['url'] and bound.startswith('https://'):
+        folder=Path(os.environ['CREDENTIALS_DIRECTORY'])
+        ctx=ssl.create_default_context(cafile=str(folder/'tts-peer.pem'))
+        ctx.load_cert_chain(folder/'tts.pem',folder/'tts.key',password=b'')
+        return ctx
+    return connection_tls.context(item['tls'])
+
+
 def api(item,path,data=None,timeout=4):
-    conn=LocalTarget(item['url']).connect(timeout,connection_tls.context(item['tls']))
+    conn=LocalTarget(item['url']).connect(timeout,speech_context(item))
     try:
         conn.request('POST' if data else 'GET','/v1/'+path,json.dumps(data) if data else None,
                      {'Content-Type':'application/json'})

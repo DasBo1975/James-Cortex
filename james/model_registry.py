@@ -13,7 +13,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 from .inference import Job, stream
-from .model_transport import LocalTarget
+from .model_transport import LocalTarget, LINK, release
 
 PRIVATE=tuple(map(ipaddress.ip_network,('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16')))
 
@@ -255,6 +255,8 @@ class Search:
 
 
 def address(raw):
+    if LINK and raw==LINK:
+        return LINK
     u=urlsplit(raw.strip())
     if (u.scheme not in ('http','https') or not u.hostname or not re.fullmatch(r'[A-Za-z0-9._-]+',u.hostname)
         or u.username is not None or u.query or u.fragment or u.path.rstrip('/') not in ('','/v1') or u.port==0):
@@ -309,7 +311,7 @@ def catalog(server,timeout=4,details=False):
                 server['provider']=provider
                 return parsed if details else result
         finally:
-            conn.close()
+            release(conn)
     raise Problem('mPath')
 
 

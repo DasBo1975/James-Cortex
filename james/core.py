@@ -20,14 +20,14 @@ class Busy(Exception):
 
 
 class Core:
-    def __init__(self, store, cfg, key, hub=None):
+    def __init__(self, store, cfg, key, hub=None, *, profile=None):
         self.store, self.cfg, self.key = store, cfg, key
         self.registry=None
         self._models = {m['id']: m for m in cfg.get('models',[])}
         self.settings = Settings(store, cfg)
         self.sources=None
         self.direct = None
-        self.profile = Profile(Path(store.path).parent/'personality')
+        self.profile = profile or Profile(Path(store.path).parent/'personality')
         self.hub = hub
         self.memory = None
         self.lock = threading.Lock()

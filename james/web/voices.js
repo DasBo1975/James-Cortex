@@ -175,7 +175,6 @@ function connectionCertificates(parent,old){
     helpRow.append(element('strong',ui.vBridge));inlineHelp(helpRow,ui.vBridgeHelp);
     const serial=field(pairing,ui.vSerial,old.serial||'');
     if(old.id&&site){mode.disabled=true;serial.readOnly=true}
-    const uid=field(pairing,ui.vUser,old.uid||'',[['',ui.vNone],...Object.entries(state.accounts||{})]);
     const port=field(pairing,ui.vPort,old.port||9450);
     const peer=field(pairing,ui.vPeer+(old.serial?' · '+ui.vStored:''));peer.type='file';
     const url=field(first,ui.vAddress,old.url||'');
@@ -219,7 +218,7 @@ function connectionCertificates(parent,old){
     }
     role.onchange=reset;url.oninput=reset;
     mode.onchange=()=>{if(site)volume.parentElement.hidden=mode.value!=='browser';url.value='';reset()};
-    const data=async()=>({id:old.id,name:name.value.trim(),...(mode.value==='bridge'?{serial:serial.value.trim(),uid:uid.value,port:port.value,peer:await peer.files[0]?.text()}:{}),url:url.parentElement.hidden?'':url.value.trim(),
+    const data=async()=>({id:old.id,name:name.value.trim(),...(mode.value==='bridge'?{serial:serial.value.trim(),port:port.value,peer:await peer.files[0]?.text()}:{}),url:url.parentElement.hidden?'':url.value.trim(),
       role:role.value,tls:await tls.read(),room:room?.value,enabled:enabled?.checked,volume:volume?.valueAsNumber,...draft()});
     const check=button(actions,ui.vCheck,async()=>{
       result.textContent=ui.vWait;

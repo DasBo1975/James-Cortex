@@ -9,14 +9,16 @@ import subprocess
 from urllib.parse import urlsplit
 
 
-TARGET = 'ssh+http://'+VALUES['model']+':9931/v1/chat/completions' if VALUES.get('model') else None
+MODEL_HOST = os.environ.get('JAMES_MODEL_LINK_HOST') or VALUES.get('model')
+LINK = 'ssh+http://'+str(ipaddress.IPv4Address(MODEL_HOST))+':9931' if MODEL_HOST else None
+TARGET = LINK+'/v1/chat/completions' if LINK else None
 
 
 class ModelLink(http.client.HTTPConnection):
     """Use the existing sshd, with a pinned host and a forced stream to the router."""
 
     def __init__(self):
-        super().__init__(VALUES['model'],9931,timeout=8)
+        super().__init__(MODEL_HOST,9931,timeout=8)
         self.child = None
 
     def stop_channel(self):
@@ -42,7 +44,7 @@ class ModelLink(http.client.HTTPConnection):
                 '-oUserKnownHostsFile='+str(hosts),'-oHostKeyAlgorithms=ssh-ed25519',
                 '-oPreferredAuthentications=publickey','-oClearAllForwardings=yes',
                 '-oConnectTimeout=5','-oConnectionAttempts=1','-oLogLevel=ERROR',
-                'james-model-link@'+VALUES['model'],'model']
+                'james-model-link@'+MODEL_HOST,'model']
         local, peer = socket.socketpair()
         try:
             self.child = subprocess.Popen(args,stdin=peer,stdout=peer,stderr=subprocess.DEVNULL,
@@ -60,12 +62,23 @@ class ModelLink(http.client.HTTPConnection):
 class LocalTarget:
     """Standalone only. Validate each DNS answer and connect to that IP, keeping TLS SNI."""
     def __init__(self,address,api='openai',no_load=False):
+        if urlsplit(address).scheme not in ('http','https'):
+            if not LINK or address!=LINK or api!='openai':
+                raise ValueError('Unconfigured model link')
         self.api=api
         self.no_load=no_load
         self.url=urlsplit(address+('/api/chat' if api=='ollama' else '/v1/chat/completions'))
 
     def connect(self,timeout=8,context=None):
         u=self.url
+        if u.scheme=='ssh+http':
+            if not TARGET or u.geturl()!=TARGET:
+                raise ValueError('Model link mismatch')
+            conn=ModelLink()
+            conn.timeout=timeout
+            return conn
+        if u.scheme not in ('http','https'):
+            raise ValueError('Unsupported scheme')
         ips=[r[4][0] for r in socket.getaddrinfo(u.hostname,u.port,socket.AF_INET,socket.SOCK_STREAM)]
         if u.hostname=='localhost' and not all(ipaddress.ip_address(i).is_loopback for i in ips):
             raise PermissionError('invalid loopback')

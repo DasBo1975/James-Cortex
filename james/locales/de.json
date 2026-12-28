@@ -715,7 +715,6 @@
     "vDraft": "Bitte den Textentwurf zuerst senden oder sichern.",
     "vPeer": "Öffentliches Clientzertifikat der Brücke (PEM)",
     "vSerial": "Satellitenkennung der Brücke",
-    "vUser": "Aktives Konto ohne Administratorrechte",
     "vBridgeHelp": "Die Brücke verbindet sich mit diesem Core. Ihre ID exakt übernehmen. Eigenes eingeschränktes Konto zuweisen. Nur das öffentliche Clientzertifikat importieren. Die Brücke muss dem HTTPS-Zertifikat von James vertrauen. Alle Brücken nutzen denselben Empfangsport. Erst beim Aktivieren wird er geöffnet. Whisper und Piper laufen in der Brücke. Supertonic wird über die Standardausgabe gewählt. Ein anderer Ausgabedienst am Browser ersetzt Piper auf der Brücke nicht.",
     "vSeen": "Letzter Kontakt",
     "vEmptyService": "Füge eine Spracherkennung oder eine Stimme hinzu. Danach kannst du die Standarddienste auswählen.",
