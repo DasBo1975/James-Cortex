@@ -10,50 +10,89 @@
 
 **[Deutsch](README.md) · [English](README.en.md)** &nbsp; | &nbsp; [Releases](https://github.com/DasBo1975/James-Cortex/releases) · [Changelog](CHANGELOG.md)
 
-„Ist die Lampe im Studio noch an?“ Für diese Frage braucht James Cortex kein Sprachmodell. Er liest den freigegebenen Zustand direkt aus ioBroker. Für ein Gespräch über deinen Stromverbrauch kannst du zusätzlich ein Modell und passende Informationsquellen anbinden.
+**James Cortex ist ein eigenständiger Sprach- und Smart-Home-Assistent für deinen eigenen Server.** Du kannst mit einem Browser und einer lokalen Datenbank beginnen. Geräte, Sprachdienste, Modelle und Informationsquellen wählst du selbst. Du kannst sie einzeln ergänzen und wechseln.
 
-James Cortex läuft auf deinem eigenen Server. Du entscheidest, welche Geräte, Dienste und Personen Zugang bekommen. Den Assistenten kannst du umbenennen.
+„Ist das Licht im Studio noch an?“ beantwortet James bei eingerichteter Lampe direkt aus dem aktuellen Gerätezustand. Für „Wie passen die Messwerte im Studio zusammen?“ kann er die relevanten Werte zusammenstellen und deinem Modell zur Auswertung geben.
 
-![Startseite im lokalen Betrieb ohne Sprachmodell](docs/de.png)
+![James Cortex im Browser ohne eingerichtetes Sprachmodell](docs/de.png)
 
-## Was passiert mit deiner Frage?
+## 1 · Installieren
 
-| Weg | Beispiel | Verarbeitung |
-| --- | --- | --- |
-| **A · Direkt** | „Dimme das Licht im Studio auf 40 Prozent.“ | Bei eindeutiger Zuordnung prüft James die Freigabe und liest das Ergebnis nach dem Schalten zurück. Kein Modellaufruf. |
-| **B · Einordnen** | „Wie passen die Messwerte im Studio zusammen?“ | James stellt relevante Werte bereit. Das gewählte Modell erklärt den Zusammenhang. |
-| **C · Recherchieren** | „Welche Unterlagen erklären diese Einstellung?“ | Das Modell kann freigegebene Lesewerkzeuge verwenden und die Ergebnisse zusammenfassen. |
+Du brauchst einen Rechner oder Container mit **Debian 13, systemd, einer erreichbaren IPv4-Adresse und einem aktuellen Browser**. Für den Hauptdienst hat sich eine Ausstattung mit 2 vCPU, 2 GiB RAM und 12 GiB Speicher bewährt. Die Installation benötigt Zugriff auf Debian-Paketquellen und GitHub. Du brauchst weder ioBroker noch ein Sprachmodell oder einen zusätzlichen Datenbankserver.
 
-Welche Fragen James beantworten kann, hängt von deinen Quellen ab. Ein Modell kann sich irren. Prüfe wichtige Aussagen und die Rückmeldung des Geräts.
+Öffne die [Releases](https://github.com/DasBo1975/James-Cortex/releases). Verwende den folgenden Befehl nur, wenn das zugehörige Paket veröffentlicht ist. Vergleiche ihn mit **INSTALL.txt** dieser Ausgabe und prüfe die Paketprüfsumme über einen vertrauenswürdigen zweiten Weg. Führe die vollständige Zeile als **root** in der Debian-Konsole aus.
 
-## In kleinen Schritten einrichten
+<!-- install:start -->
+```bash
+(set -eu; test "$(id -u)" = 0; . /etc/os-release; test "$ID-$VERSION_ID" = debian-13; test -d /run/systemd/system; d=$(mktemp -d); trap 'rm -f "$d/james.deb"; rmdir "$d"' EXIT; export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends ca-certificates curl; curl -fsSL --proto '=https' --proto-redir '=https' 'https://github.com/DasBo1975/James-Cortex/releases/download/v0.4.0-beta1/james-cortex_0.4.0-beta1_all.deb' -o "$d/james.deb"; echo 'b3d7963d42a356811adbd07f826fd835ad318fc94163972d713b7d438cb2fa32  '"$d/james.deb" | sha256sum -c -; chmod 755 "$d"; apt-get install --no-remove -y --no-install-recommends "$d/james.deb"; test "$(dpkg-query -W -f='${Version}' james-cortex)" = '0.4.0~beta1'; cd /usr/share/james-cortex; echo '79a79a6cf82b94823727604f44fa504483a2bb35e6bbc4bcf62ddedd5200bc0e  PAYLOAD.sha256' | sha256sum -c -; sha256sum --quiet -c PAYLOAD.sha256; bash install.sh)
+```
+<!-- install:end -->
 
-1. **Lokal starten.** Der Einrichtungsassistent bietet SQLite an. Du kannst einen eigenen PostgreSQL-Server wählen. Konten und lokale Einstellungen bleiben auf deinem Server. Freie Modellantworten erfordern einen kompatiblen Modellserver.
-2. **Geräte verbinden.** Wähle im ioBroker-Web-Adapter WebSocket oder nutze Simple-API. Wähle die Kategorie, ordne im Posteingang Eigenschaften und Räume zu und erlaube Schalten oder Dimmen gezielt. Das optionale Statusskript ist separat einrichtbar.
-3. **Wissen ergänzen.** Kombiniere direkte MCP-Server und MCP-Hubs. Prüfe die Werkzeuge vor der Freigabe. Benutzer können gemeinsame Geräte nach ihren Rechten bedienen und persönliche Gespräche und bestätigte Erinnerungen verwalten.
-4. **Sprache hinzufügen.** Wähle kompatible Dienste für Erkennung und Ausgabe und ordne Sprachsatelliten Räume zu. Die Diagnose zeigt, was erkannt wurde und ob tatsächlich eine Aktion stattfand.
+Der Befehl lädt das Debian-Paket über HTTPS, prüft SHA-256, installiert die Abhängigkeiten und prüft die Installationsdateien vor dem Dienststart. Bei mehreren Netzwerkkarten oder einem belegten Port hilft die [Betriebsanleitung](OPERATIONS.md).
 
-![Diagnose einer synthetischen Zustandsabfrage ohne Schaltung](docs/voice.png)
+## 2 · Zum ersten Mal anmelden
 
-## Installation und Updates
+1. Öffne auf PC, Tablet oder Smartphone die im Terminal ausgegebene Adresse `https://SERVER-IP:8443/`. Vergleiche bei der Zertifikatswarnung den SHA-256-Fingerabdruck mit der Terminalausgabe. Bei einer Abweichung brich ab.
+2. **Das erste registrierte Konto wird Administrator.** Installiere nur in einem vertrauenswürdigen Netz, registriere dich sofort und gib den Dienst nicht direkt ins Internet frei. Wähle Benutzername und Passwort, bestätige das Passwort und melde dich an.
+3. Behalte im Assistenten **SQLite**, wenn du deine Daten auf dem James-Server speichern möchtest. Für **PostgreSQL** brauchst du einen vorbereiteten, über TLS erreichbaren Server mit eigenem leerem Schema. Ein späterer Datenbankwechsel erfordert eine Migration.
+4. Wähle Deutsch oder Englisch und lege den Namen des Assistenten fest. Du kannst die weitere Einrichtung überspringen, die Oberfläche erkunden und Erinnerungen verwalten. Für freie Gespräche verbindest du später einen Modellserver.
 
-Für Debian 13 mit systemd im vertrauenswürdigen LAN. Erprobter Ausgangspunkt sind 2 vCPU, 2 GiB RAM und 12 GiB Speicher für den Hauptdienst. Externe Dienste separat einplanen.
+## 3 · Eine Verbindung einrichten
 
-1. Öffne die [Releases](https://github.com/DasBo1975/James-Cortex/releases). Verwende nur eine freigegebene Version. Prüfe Paket und Hash wie in der [Betriebsanleitung](OPERATIONS.md) beschrieben.
-2. Kopiere die **eine Zeile aus INSTALL.txt** in die Debian-Konsole und führe sie als root aus. Sie installiert auch die benötigten Pakete.
-3. Öffne die angezeigte HTTPS-Adresse auf Port 8443, vergleiche den Zertifikatsfingerabdruck und lege sofort das erste Administratorkonto an.
+**Suchen → auswählen → verbinden → konfigurieren → testen.** Unter **Einstellungen** findest du die passenden Bereiche. Bei Modell- und Sprachservern kannst du gezielt in einem eigenen lokalen Netz suchen oder eine Adresse eingeben. Prüfe danach, ob der gewünschte Dienst tatsächlich antwortet. Eine erreichbare Adresse allein sagt noch nichts über die verfügbaren Modelle, Stimmen oder Werkzeuge aus.
 
-Über **Auf GitHub prüfen** kannst du neue Versionen suchen. Alternativ lässt sich release.json offline vergleichen. Sichere vor Updates die Daten. Installiere bewusst über den Einzeiler der neuen Version. Automatische Updates sind deaktiviert. Die Badges berücksichtigen Vorabversionen und Downloads aller Release-Dateien. Sie zählen keine eindeutigen Installationen.
+![Verbindungen mit lokaler SQLite-Datenbank und noch ungeprüftem ioBroker-Beispiel](docs/connections.png)
 
-<details><summary>Englische Einstellungen ansehen</summary>
+### Beispiel mit ioBroker
 
-![Kontoeinstellungen mit synthetischem Beispielkonto](docs/en.png)
+1. Öffne **Aufzählungen** in ioBroker Admin. Lege eine Kategorie namens **James** an oder verwende eine vorhandene Aufzählung. Prüfe die tatsächliche Objekt-ID, beispielsweise `enum.james`.
+2. Füge einzelne Datenpunkte als Mitglieder hinzu. Für eine dimmbare Lampe wählst du den Schaltzustand und die Helligkeit. Ein Geräteordner allein genügt nicht. Speichere die Auswahl in ioBroker.
+3. Öffne **Einstellungen → Verbindungen → + Verbindung hinzufügen → ioBroker**. Bevorzugt wird **WebSocket** über die integrierte Schnittstelle des Web-Adapters. Alternativ wählst du **Simple-API** mit dem entsprechenden Adapter. Eine Schnittstelle genügt.
+4. Gib die Adresse mit Protokoll und Port ein. Verwende möglichst HTTPS und ein eingeschränktes Konto. Klicke auf **Verbindung prüfen**. Das funktioniert auch ohne fertige Kategorie.
+5. Öffne über den Pfeil am Kategoriefeld die Liste der sichtbaren Aufzählungen. Wähle deine Kategorie oder tippe die genaue ID ein. Klicke auf **Datenpunkte laden**, prüfe die Liste und wähle **Konfiguration speichern**. Fehlen Einträge, kontrolliere Mitgliedschaft und Leserechte in ioBroker.
+6. Öffne **Geräte → Eingang**. Fasse passende Eigenschaften zu einem Gerät zusammen, gib ihm einen Namen und bei Bedarf alternative Namen. Weise einen Raum zu und speichere.
+7. Aktiviere **Direktauskunft** für gewünschte Werte. Erlaube **Ein- und Ausschalten** und **Dimmen erlauben · 1–100 %** nur bei passenden Eigenschaften. Prüfe auch die Rechte des jeweiligen Kontos. Beginne mit einer Zustandsfrage und teste Schaltungen zunächst mit virtuellen Datenpunkten.
+
+**Anwesenheit** lässt sich über geeignete Ja/Nein-Meldungen abbilden. Prüfe Quelle, Qualität und Alter. Eine Eingangsmeldung kann keine Schaltung bestätigen. Sie dient auch nicht dazu, eine sprechende Person zu identifizieren.
+
+<details>
+<summary>Optionales ioBroker-Begleitskript</summary>
+
+Das Skript stellt Betriebsinformationen wie Heartbeat, Verarbeitungsweg, Laufzeiten und Verbindungsstatus in ioBroker bereit. Die Geräteanbindung funktioniert ohne Skript.
+
+Klappe die eingerichtete ioBroker-Verbindung auf und öffne das Begleitskript. Prüfe den vorgeschlagenen Pfad `0_userdata.0.Home-Services.JamesCortex` oder behalte deinen eigenen bei. Erstelle das Skript und installiere es über die JavaScript-Instanz in ioBroker. Aktiviere die Übertragung erst nach der Einrichtung. [Anleitung und Rechte](GUIDE.md#optionales-statusskript--optional-status-script)
 
 </details>
 
-**Grenzen der Vorschau.** Die unabhängige Installation aus dem öffentlichen Release steht noch aus. Automatisches Lernen aus gewöhnlichen Gesprächen und eine automatische Migration bestehender Installationen sind nicht Bestandteil dieser Version. Alle Abbildungen zeigen künstliche Beispieldaten.
+## 4 · Wie James eine Aufgabe bearbeitet
 
-[Bedienung](GUIDE.md) · [Sprache](VOICE.md) · [Gedächtnis](MEMORY.md) · [Sicherung und Wiederherstellung](OPERATIONS.md) · [Datenschutz](PRIVACY.md) · [Sicherheit](SECURITY.md) · [Lizenz](LEGAL.md) · [Haftung](DISCLAIMER.md) · [Drittanbieter](THIRD_PARTY_NOTICES.md)
+| Weg | Was James tut | Modellbedarf |
+| --- | --- | --- |
+| **A · Direkt** | Eindeutige Gerätefragen beantworten, erlaubte Schalt- oder Dimmbefehle ausführen und das Ergebnis zurücklesen. | Kein Sprachmodell. Die Gerätequelle muss erreichbar sein. |
+| **B · Einordnen** | Passende Geräteinformationen und Messwerte für eine Frage auswählen und zur Interpretation bereitstellen. | Ein eingerichtetes Modell formuliert die Antwort. |
+| **C · Recherchieren** | Freie Gespräche führen und bei Bedarf freigegebene Lesewerkzeuge aus den verbundenen Quellen verwenden. | Das Modell entscheidet über die Recherche und wertet die Ergebnisse aus. |
+
+Auch wenn der Modellserver ausfällt, bleiben eindeutige direkte Geräteaufträge möglich. Bei mehreren passenden Geräten hilft eine Raumangabe. Prüfe bei wichtigen Aufgaben den Ausführungsnachweis und den tatsächlichen Gerätezustand.
+
+## 5 · James erweitern und verwalten
+
+- **Modelle.** Unter **Einstellungen → Modelle** kannst du mehrere kompatible Server prüfen, verfügbare Modelle abrufen, verständlich benennen, wechseln und ein Standardmodell wählen. Bei Streaming erscheint die Antwort bereits während der Generierung. Unterstützte Parameter findest du im Expertenbereich.
+- **Informationsquellen.** Verbinde mehrere MCP-Hubs oder direkte MCP-Server parallel. Lies die Beschreibungen, gruppiere die Werkzeuge und gib sie einzeln frei. Neue Werkzeuge bleiben zunächst deaktiviert. Die Freigabe erweitert keine serverseitigen Rechte.
+- **Konten und Persönlichkeit.** Administratoren verwalten Konten, Rollen, Registrierung und Gerätezugriff. Räume und Geräte können gemeinsam genutzt werden. Jedes Konto kann die Sprache der Oberfläche und ein persönliches Profil für Gespräche einstellen.
+- **Gedächtnis.** Prüfe, für wen James eine Information speichern soll. Bestätige die vorgeschlagene Bedeutung, suche später nach dem Eintrag oder korrigiere und lösche ihn. Persönliche Erinnerungen und gemeinsames Hauswissen bleiben getrennt. Das Löschen eines Gesprächs löscht seine Erinnerungen nicht.
+- **Sprache und Stimme.** Suche einen kompatiblen Sprachdienst, wähle Sprache und Stimme und höre eine Probe an. Erkennung und Ausgabe sind getrennt konfigurierbar. Ordne kompatiblen Sprachsatelliten Räume zu. In der Sprachdiagnose siehst du den erkannten Text, den Verarbeitungsweg und verfügbare Laufzeiten.
+
+![Sprachdiagnose einer Zustandsfrage ohne Schaltung](docs/voice.png)
+
+Alle Abbildungen zeigen die echte Oberfläche mit synthetischen Beispieldaten. Lokal gespeicherte Daten können je nach Auftrag an die von dir gewählten Dienste übermittelt werden. [Datenflüsse und Datenschutz](PRIVACY.md)
+
+## Updates und Datensicherung
+
+Als Administrator kannst du **Auf GitHub prüfen** wählen oder eine lokale `release.json` vergleichen.
+
+Vor einem SQLite-Update mit `james-manage backup` sichern und Archiv, Begleitdateien sowie das passende Programm extern verschlüsselt aufbewahren. Verwende den Einzeiler der gewünschten neueren Ausgabe. Updates startest du selbst. Für eine Wiederherstellung benötigst du die passende Programmversion. PostgreSQL erfordert eine separate Sicherung und manuelle Aktualisierung. [Vollständiger Rückweg](OPERATIONS.md)
+
+[Bedienung](GUIDE.md) · [Sprache](VOICE.md) · [Gedächtnis](MEMORY.md) · [Sicherheit](SECURITY.md) · [Lizenz](LEGAL.md) · [Haftung](DISCLAIMER.md) · [Drittanbieter](THIRD_PARTY_NOTICES.md) · [Mitwirken](CONTRIBUTING.md)
 
 Entwicklung · **DasBo1975** · <dasbo1975@outlook.de>
 

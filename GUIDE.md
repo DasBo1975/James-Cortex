@@ -1,5 +1,53 @@
 # James Cortex · Bedienung / User guide
 
+[Deutsch](README.md) · [English](README.en.md) · [Betrieb / Operations](OPERATIONS.md)
+
+## Deutsch · Installation und Betrieb
+
+Debian 13 mit systemd, DNS und Paketquellen. Als root den [Einzeiler](README.md#1--installieren) ausführen, nachdem du ihn mit **INSTALL.txt** des zugehörigen Releases und der unabhängig geprüften Paketprüfsumme abgeglichen hast. Nur veröffentlichte Pakete verwenden. [Installation, Sicherung und Updates](OPERATIONS.md) · [Änderungen](CHANGELOG.md)
+
+1. Der Installer findet die lokale IPv4-Adresse. Bei mehreren Adressen zuerst `export JAMES_ADDRESS=192.168.1.50` mit der richtigen Serveradresse ausführen. Die Adresse im DHCP reservieren. Standardport **8443/TCP**. Bei Konflikten bricht die Erstinstallation vor der Kontoanlage ab. Belegung mit `ss -ltnp` prüfen. Keine fremden Dienste ungeprüft abschalten.
+2. Die im Terminal angezeigte Adresse **https://SERVER-IP:8443/** am PC, Smartphone oder Tablet im selben vertrauenswürdigen Netz öffnen. Beispiel https://192.168.1.50:8443/ – die tatsächliche IP einsetzen. Lokaler HTTPS-Test im Installer, WLAN-Isolation, Routing und Firewall bei Problemen vom Endgerät aus prüfen. Nur im vorgesehenen LAN zulassen, keine Internet-Portfreigabe.
+3. Das selbstsignierte Testzertifikat gilt 90 Tage. Browser kennen seinen Aussteller nicht. Vor Eingabe von Daten die Zertifikatsdetails öffnen und den gesamten SHA-256-Fingerabdruck mit der Serverkonsole vergleichen. Nur bei Übereinstimmung die Ausnahme für diese Adresse akzeptieren. Bei Abweichung oder fehlender Prüfmöglichkeit abbrechen und mit einem geeigneten Browser prüfen. Keine globale Abschaltung der Zertifikatsprüfung. Kein automatischer Zertifikatstausch.
+4. Deutsch oder Englisch wählen. **Nur im vertrauenswürdigen LAN installieren und sofort einrichten.** Ohne Einmalcode kann bis zur ersten Registrierung jede Person mit Netzwerkzugriff das Administratorkonto anlegen. Bei unerwarteter Anmeldeseite nach frischer Installation den Dienst stoppen und den Zugriff prüfen. Datenbankfehler schalten keine Neuregistrierung frei.
+5. Administratorkonto mit eigenem Namen und langem, einzigartigem Passwort anlegen und Passwort wiederholen, danach anmelden. Die lokale Stärkeanzeige ist eine Schätzung, keine Vorgabe für Länge oder Zeichentypen. Passwort sicher verwahren, kein automatisches Zurücksetzen. Im Assistenten Datenbank prüfen und bestätigen oder überspringen, um mit SQLite und lokaler Zeitzone zu starten. PostgreSQL benötigt TLS und ein eigenes leeres Schema james_core. ioBroker und Sprachmodell sind optional.
+6. Unter Einstellungen → Verwaltung bei Bedarf Anträge zulassen, Antrag nach Prüfung freigeben oder ablehnen. Ab zwei aktiven Konten zeigt die Anmeldeseite standardmäßig deren Anmeldenamen. Alle mit Netzzugriff können sie sehen. In Benutzer & Registrierung lässt sich die Anzeige abschalten. Bereits geöffnete Seiten zum Aktualisieren neu laden. Konten lassen sich sperren und wieder freigeben. Mitglieder haben getrennte lokale Gespräche, standardmäßig keinen Gerätezugriff. Sitzungen enden nach 30 Minuten Inaktivität, spätestens nach 12 Stunden, bei Abmeldung oder Dienstneustart.
+7. Betrieb mit `systemctl status james-core` und `journalctl -u james-core` prüfen. SQLite mit `james-manage backup` kurz offline sichern. Archiv und beide Begleitdateien aus /var/backups/james-core extern verschlüsselt sichern. Für Updates den geprüften Einzeiler des neuen Releases verwenden. Für Rückbau muss die passende Programmversion installiert sein. Als root `james-manage restore YYYYMMDD-HHMMSS-PID.tar` mit dem tatsächlichen Dateinamen ausführen. Wiederherstellung setzt auch Konten und Passwörter auf den Sicherungsstand. Anmeldung und Daten prüfen. Automatische PostgreSQL-Updates und Migration von alten Versionen ohne Kontendatenbank sind gesperrt.
+
+## English · Installation and operation
+
+Debian 13 with systemd, DNS and package repositories. Compare the [command](README.en.md#1--install) with the matching **INSTALL.txt** and an independently verified package hash before running it as root. Use published packages only. [Installation, backups and updates](OPERATIONS.md) · [Changes](CHANGELOG.md)
+
+1. The installer detects the local IPv4 address. With multiple addresses, run `export JAMES_ADDRESS=192.168.1.50` first using the actual address. Reserve it in DHCP. The default port is **8443/TCP**. If occupied, initial installation stops before account creation. Inspect with `ss -ltnp`. Do not stop unrelated services.
+2. Open **https://SERVER-IP:8443/** as displayed in the terminal on a PC, smartphone or tablet on the trusted LAN. For example, replace the IP in https://192.168.1.50:8443/ with your server address. The installer checks HTTPS locally. Check client routing, Wi-Fi isolation and firewall rules if needed. Restrict access to your intended LAN. Do not forward the port to the internet.
+3. Browsers do not trust the self-signed 90-day test certificate by default. Before entering any data, compare the complete SHA-256 fingerprint in the certificate details with the console. Accept an exception for this address only if they match. Stop if they differ or cannot be verified. Use a browser that can display the fingerprint. Never disable certificate validation globally. No automatic renewal.
+4. Choose German or English. **Install only on a trusted LAN and register immediately.** Until registration completes, anyone with network access can claim the administrator account without a code. If a fresh install unexpectedly shows a sign-in screen, stop the service and investigate. Database errors cannot reopen registration.
+5. Choose the first administrator username and a long unique password, repeat it, then sign in. The local strength estimate does not enforce a minimum length or character mix. Store the password safely. There is no automatic password reset. Check and confirm the database settings or skip setup to use SQLite and the local time zone. PostgreSQL requires TLS and a dedicated empty james_core schema. No ioBroker or language model is required.
+6. In Settings → Administration, optionally allow applications and approve or reject individual requests. With two or more active users the sign-in page lists usernames by default. Anyone with network access can see them. Turn this off in Users & registration and reload existing pages. Block and re-enable accounts as needed. Members have their own local chats and no device permission by default. Sessions expire after 30 minutes idle, 12 hours total, logout or service restart.
+7. Inspect with `systemctl status james-core` and `journalctl -u james-core`. Run `james-manage backup` for a brief offline SQLite backup. Keep the archive and both sidecars from /var/backups/james-core encrypted off-host. Use the verified one-line command from the new release to update. To roll back, have the matching release installed and run `james-manage restore YYYYMMDD-HHMMSS-PID.tar` as root with the actual archive name. Accounts and passwords also revert. Verify login and data. Managed PostgreSQL updates and migration from legacy builds without an account database are blocked.
+
+## ioBroker und Geräte · Deutsch
+
+In ioBroker Admin unter **Aufzählungen** eine Kategorie **James** anlegen und einzelne Datenpunkte als Mitglieder auswählen. Die tatsächliche ID kann beispielsweise `enum.james` lauten. Für den bevorzugten WebSocket die integrierte Schnittstelle des Web-Adapters verwenden. Alternativ genügt der Simple-API-Adapter. Das optionale Statusskript ist für die Geräteanbindung entbehrlich. HTTPS mit eingeschränktem Konto bevorzugen. Das Konto benötigt Lesezugriff auf Aufzählungen, Objekte, Zustände und ggf. Aliasziele. Schreibrechte nur für ausdrücklich gewünschte Ziele erteilen. Einzelne Zustände als Mitglieder einer Aufzählung auswählen.
+
+Unter Einstellungen → Verbindungen → + Verbindung hinzufügen → ioBroker die Schnittstelle auswählen und die Adresse mit Protokoll und Port eingeben. Bei eigener CA das öffentliche PEM-Zertifikat angeben. Für einen bewusst anonymen Endpunkt „Authentifizierung verwenden“ ausschalten. In diesem Fall sendet James keine Anmeldedaten. HTTP überträgt Daten einschließlich eventueller Passwörter unverschlüsselt und erfordert Bestätigung. Kein automatischer Wechsel von HTTPS auf HTTP.
+
+Verbindung prüfen, Kategorie eintippen oder über den Pfeil auswählen, „Datenpunkte laden“ und danach „Konfiguration speichern“ wählen. Unter Geräte → Eingang zusammengehörige Eigenschaften auswählen, Gerät benennen, Raum zuweisen und Direktauskunft je Eigenschaft aktivieren. Schalten und Dimmen separat freigeben. Dimmen erfordert einen kompatiblen Prozentwert und erlaubt 1–100 %. Aus über den Schalter. Nach Änderungen in ioBroker aktualisieren. Bei erfolgreichem Abgleich verlieren entfernte Punkte ihre Freigaben. Vor dem Entfernen der Verbindung Zuordnungen sichern.
+
+Unter Einstellungen → Verwaltung Konten erstellen, bearbeiten, sperren, freigeben und Passwörter zurücksetzen. Gerätezugriff für Mitglieder ist aus, lesend oder bedienend. Die Freigaben der einzelnen Eigenschaften gelten auch für Administratoren. Mindestens ein Administrator muss aktiv bleiben. Löschen erfordert den genauen Anmeldenamen und beendet den Zugang. Datenbestände verbleiben unter der alten Identität. Eine Neuanlage mit gleichem Namen übernimmt sie nicht.
+
+## ioBroker and devices · English
+
+In ioBroker Admin open **Enums**, create **James** and add individual data points. Check the actual ID, for example `enum.james`. Prefer the Web adapter’s built-in WebSocket interface or choose the Simple-API adapter. Device control works without the optional status script. Prefer HTTPS and a restricted account. Grant read access to enumerations, objects, states and any alias targets. Grant writes only on intended targets. Add individual states to an enumeration.
+
+In Settings → Connections → + Add connection → ioBroker choose the interface and enter the URL with protocol and port. Supply the public PEM certificate for a private CA. Disable “Use authentication” only for deliberately anonymous endpoints. No credentials are sent in that mode. HTTP exposes data including any passwords and requires confirmation. HTTPS never falls back to HTTP.
+
+Check the connection, type the category ID or choose it using the arrow, load points and save. Under Devices → Inbox group related properties, name the device, assign a room and enable direct answers per property. Grant switching or dimming separately. Dimming requires a compatible percentage and allows 1–100%. Use a switch to turn off. Refresh after changes in ioBroker. A successful refresh revokes permissions for removed points. Back up mappings before removing a connection.
+
+In Settings → Administration create, edit, block and enable accounts or reset passwords. Choose no device access, read or control. Property permissions apply to administrators too. At least one administrator must remain active. Deletion requires the exact username and ends access. Data stays with the old identity and is never inherited by a new account of the same name.
+
+### Anwesenheit und Datenhaltung / Presence and storage
+
 **Eingangsmeldungen** · Für eine reine Ja/Nein-Meldung unter Geräte zuerst die lesbare Eigenschaft speichern. Über „Messwert abrufen“ die Quelle prüfen und mit dem erwarteten Absender abgleichen. Nur dann „Als reine Eingangsmeldung auswerten“ aktivieren, die vollständige Adapterkennung und bei Bedarf ein Höchstalter in Sekunden eintragen. Das Ergebnis beschreibt den gemeldeten Stand zur angegebenen Zeit. Die Kennung ist eine Herkunftsangabe des angebundenen Systems, kein Identitätsnachweis. Die Eigenschaft kann damit weder schalten noch eine Schaltung bestätigen.
 
 **Incoming reports** · First save the readable yes/no property under Devices. Use Read value to compare the source with the expected sender. Only then enable “Treat as an incoming report only”, enter the full adapter ID and optionally set a maximum age in seconds. The answer refers to the reported state at the displayed time. The source is reported by the connected system and does not prove identity. This property cannot control devices or confirm an action.
@@ -7,54 +55,6 @@
 Für Updates und Wiederherstellungen bleiben Dienst, Systemkonto, Verzeichnisse (`james-core`), PostgreSQL-Schema (`james_core`), API, Zertifikatspfade und bestehende ioBroker-IDs unverändert. Keine Pfade oder Datenpunkte wegen des Produktnamens ändern.
 
 Updates and restores retain the service, system account, directories (`james-core`), database schema (`james_core`), API, certificate paths and ioBroker IDs. Do not rename existing files or data points.
-
-## Deutsch · Installation und Betrieb
-
-Debian 13 mit systemd, DNS und Paketquellen. Als root die vollständige Zeile aus dem geprüften Release-Anhang **INSTALL.txt** ausführen. Nur veröffentlichte Pakete verwenden. [Installation, Sicherung und Updates](OPERATIONS.md) · [Änderungen](CHANGELOG.md)
-
-
-
-1. Der Installer findet die lokale IPv4-Adresse. Bei mehreren Adressen zuerst `export JAMES_ADDRESS=192.168.1.50` mit der richtigen Serveradresse ausführen. Die Adresse im DHCP reservieren. Standardport **8443/TCP**. Bei Konflikten bricht die Erstinstallation vor der Kontoanlage ab. Belegung mit `ss -ltnp` prüfen. Keine fremden Dienste ungeprüft abschalten.
-2. Die im Terminal angezeigte Adresse **https://SERVER-IP:8443/** am PC, Smartphone oder Tablet im selben vertrauenswürdigen Netz öffnen. Beispiel https://192.168.1.50:8443/ – die tatsächliche IP einsetzen. Lokaler HTTPS-Test im Installer, WLAN-Isolation, Routing und Firewall bei Problemen vom Endgerät aus prüfen. Nur im vorgesehenen LAN zulassen, keine Internet-Portfreigabe.
-3. Das selbstsignierte Testzertifikat gilt 90 Tage. Browser kennen seinen Aussteller nicht. Vor Eingabe von Daten die Zertifikatsdetails öffnen und den gesamten SHA-256-Fingerabdruck mit der Serverkonsole vergleichen. Nur bei Übereinstimmung die Ausnahme für diese Adresse akzeptieren. Bei Abweichung oder fehlender Prüfmöglichkeit abbrechen und mit einem geeigneten Browser prüfen. Keine globale Abschaltung der Zertifikatsprüfung. Kein automatischer Zertifikatstausch.
-4. Deutsch oder Englisch wählen. **Nur im vertrauenswürdigen LAN installieren und sofort einrichten.** Ohne Einmalcode kann bis zur ersten Registrierung jede Person mit Netzwerkzugriff das Administratorkonto anlegen. Bei unerwarteter Anmeldeseite nach frischer Installation den Dienst stoppen und den Zugriff prüfen. Datenbankfehler schalten keine Neuregistrierung frei.
-5. Administratorkonto mit eigenem Namen und langem, einzigartigem Passwort anlegen und Passwort wiederholen, danach anmelden. Die lokale Stärkeanzeige ist eine Schätzung, keine Vorgabe für Länge oder Zeichentypen. Passwort sicher verwahren, kein automatisches Zurücksetzen. Im Assistenten Datenbank prüfen und bestätigen oder überspringen, um mit SQLite und lokaler Zeitzone zu starten. PostgreSQL benötigt TLS und ein eigenes leeres Schema james_core. ioBroker und Sprachmodell sind optional.
-6. Unter Einstellungen → Benutzer & Registrierung bei Bedarf Anträge zulassen, Antrag nach Prüfung freigeben oder ablehnen. Ab zwei aktiven Konten zeigt die Anmeldeseite standardmäßig deren Anmeldenamen. Alle mit Netzzugriff können sie sehen. In Benutzer & Registrierung lässt sich die Anzeige abschalten. Bereits geöffnete Seiten zum Aktualisieren neu laden. Konten lassen sich sperren und wieder freigeben. Mitglieder haben getrennte lokale Gespräche, standardmäßig keinen Gerätezugriff. Sitzungen enden nach 30 Minuten Inaktivität, spätestens nach 12 Stunden, bei Abmeldung oder Dienstneustart.
-7. Betrieb mit `systemctl status james-core` und `journalctl -u james-core` prüfen. SQLite mit `james-manage backup` kurz offline sichern. Archiv und beide Begleitdateien aus /var/backups/james-core extern verschlüsselt sichern. Für Updates neuen geprüften Tag verwenden. Für Rückbau muss die passende Programmversion installiert sein. Als root `james-manage restore YYYYMMDD-HHMMSS-PID.tar` mit dem tatsächlichen Dateinamen ausführen. Wiederherstellung setzt auch Konten und Passwörter auf den Sicherungsstand. Anmeldung und Daten prüfen. Automatische PostgreSQL-Updates und Migration von alten Versionen ohne Kontendatenbank sind gesperrt.
-
-## English · Installation and operation
-
-Debian 13 with systemd, DNS and package repositories. As root, run the single line from the verified release attachment **INSTALL.txt**. Use published packages only. [Installation, backups and updates](OPERATIONS.md) · [Changes](CHANGELOG.md)
-
-
-
-1. The installer detects the local IPv4 address. With multiple addresses, run `export JAMES_ADDRESS=192.168.1.50` first using the actual address. Reserve it in DHCP. The default port is **8443/TCP**. If occupied, initial installation stops before account creation. Inspect with `ss -ltnp`. Do not stop unrelated services.
-2. Open **https://SERVER-IP:8443/** as displayed in the terminal on a PC, smartphone or tablet on the trusted LAN. For example, replace the IP in https://192.168.1.50:8443/ with your server address. The installer checks HTTPS locally. Check client routing, Wi-Fi isolation and firewall rules if needed. Restrict access to your intended LAN. Do not forward the port to the internet.
-3. Browsers do not trust the self-signed 90-day test certificate by default. Before entering any data, compare the complete SHA-256 fingerprint in the certificate details with the console. Accept an exception for this address only if they match. Stop if they differ or cannot be verified. Use a browser that can display the fingerprint. Never disable certificate validation globally. No automatic renewal.
-4. Choose German or English. **Install only on a trusted LAN and register immediately.** Until registration completes, anyone with network access can claim the administrator account without a code. If a fresh install unexpectedly shows a sign-in screen, stop the service and investigate. Database errors cannot reopen registration.
-5. Choose the first administrator username and a long unique password, repeat it, then sign in. The local strength estimate does not enforce a minimum length or character mix. Store the password safely. There is no automatic password reset. Check and confirm the database settings or skip setup to use SQLite and the local time zone. PostgreSQL requires TLS and a dedicated empty james_core schema. No ioBroker or language model is required.
-6. In Settings → Users & registration, optionally allow applications and approve or reject individual requests. With two or more active users the sign-in page lists usernames by default. Anyone with network access can see them. Turn this off in Users & registration and reload existing pages. Block and re-enable accounts as needed. Members have their own local chats and no device permission by default. Sessions expire after 30 minutes idle, 12 hours total, logout or service restart.
-7. Inspect with `systemctl status james-core` and `journalctl -u james-core`. Run `james-manage backup` for a brief offline SQLite backup. Keep the archive and both sidecars from /var/backups/james-core encrypted off-host. Update using a new verified tag. To roll back, have the matching release installed and run `james-manage restore YYYYMMDD-HHMMSS-PID.tar` as root with the actual archive name. Accounts and passwords also revert. Verify login and data. Managed PostgreSQL updates and migration from legacy builds without an account database are blocked.
-
-## ioBroker und Geräte · Deutsch
-
-In ioBroker für den alternativen HTTP-Zugriff Simple-API im vertrauenswürdigen LAN bereitstellen. HTTPS mit eingeschränktem Konto bevorzugen. Das Konto benötigt Lesezugriff auf Aufzählungen, Objekte, Zustände und ggf. Aliasziele. Schreibrechte nur für ausdrücklich gewünschte Ziele erteilen. Einzelne Zustände als Mitglieder einer Aufzählung auswählen.
-
-Unter Einstellungen → Verbindungen die Adresse mit Protokoll und Port eingeben. Bei eigener CA das öffentliche PEM-Zertifikat angeben. Für einen bewusst anonymen Endpunkt „Authentifizierung verwenden“ ausschalten. In diesem Fall sendet James keine Anmeldedaten. HTTP überträgt Daten einschließlich eventueller Passwörter unverschlüsselt und erfordert Bestätigung. Kein automatischer Wechsel von HTTPS auf HTTP.
-
-Verbindung prüfen, Kategorie eintippen oder über den Pfeil auswählen, Datenpunkte laden und speichern. Unter Geräte → Eingang zusammengehörige Eigenschaften auswählen, Gerät benennen, Raum zuweisen und Direktauskunft je Eigenschaft aktivieren. Schalten und Dimmen separat freigeben. Dimmen erfordert einen kompatiblen Prozentwert und erlaubt 1–100 %. Aus über den Schalter. Nach Änderungen in ioBroker aktualisieren. Bei erfolgreichem Abgleich verlieren entfernte Punkte ihre Freigaben. Vor dem Entfernen der Verbindung Zuordnungen sichern.
-
-Unter Einstellungen → Verwaltung Konten erstellen, bearbeiten, sperren, freigeben und Passwörter zurücksetzen. Gerätezugriff für Mitglieder ist aus, lesend oder bedienend. Die Freigaben der einzelnen Eigenschaften gelten auch für Administratoren. Mindestens ein Administrator muss aktiv bleiben. Löschen erfordert den genauen Anmeldenamen und beendet den Zugang. Datenbestände verbleiben unter der alten Identität. Eine Neuanlage mit gleichem Namen übernimmt sie nicht.
-
-## ioBroker and devices · English
-
-Provide Simple API on the trusted LAN. Prefer HTTPS and a restricted account. Grant read access to enumerations, objects, states and any alias targets. Grant writes only on intended targets. Add individual states to an enumeration.
-
-In Settings → Connections enter the URL with protocol and port. Supply the public PEM certificate for a private CA. Disable “Use authentication” only for deliberately anonymous endpoints. No credentials are sent in that mode. HTTP exposes data including any passwords and requires confirmation. HTTPS never falls back to HTTP.
-
-Check the connection, type the category ID or choose it using the arrow, load points and save. Under Devices → Inbox group related properties, name the device, assign a room and enable direct answers per property. Grant switching or dimming separately. Dimming requires a compatible percentage and allows 1–100%. Use a switch to turn off. Refresh after changes in ioBroker. A successful refresh revokes permissions for removed points. Back up mappings before removing a connection.
-
-In Settings → Administration create, edit, block and enable accounts or reset passwords. Choose no device access, read or control. Property permissions apply to administrators too. At least one administrator must remain active. Deletion requires the exact username and ends access. Data stays with the old identity and is never inherited by a new account of the same name.
 
 ## Lokale Sprachmodelle · Deutsch
 
@@ -82,7 +82,7 @@ In Settings → Administration create, edit, block and enable accounts or reset 
 
 **English** · Verified catalogues show model IDs and load state where reported. A listed model need not be loaded. A compatible endpoint may not identify its vendor. Ports are never used as identification. Verify protected candidates (401/403) before using a key with “Check connection”. Unrelated reachable services and certificate issues appear in a separate expandable section. Discovery skips the active James Cortex address and port.
 
-### M3.7 · Protokolle / Protocols
+### Protokolle / Protocols
 
 | Einstellung / Setting | Liste / Catalogue | Antwort / Reply |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ In Settings → Administration create, edit, block and enable accounts or reset 
 
 **EN** · Check without a key first. Auto uses the first compatible catalogue in table order. Select a protocol explicitly if needed. For a protected server verify its address and certificate before using a dedicated bearer key issued by the operator. Open the blue help for key guidance. Without a catalogue enter the exact model ID and confirm a short reply test. This may load a model. A reply proves endpoint functionality but cannot guarantee internal model selection. No automatic activation. Direct device commands remain independent. Protocol tests use fixtures. Check each real combination of server version, authentication and model separately.
 
-### M3.8 · Experteneinstellungen / Expert settings
+### Experteneinstellungen / Expert settings
 
 **DE** · Einstellungen → Modelle → beim gewünschten Modell die Experteneinstellungen öffnen. Die blauen Hinweise erklären die Felder. Standard sind 8.192 Tokens lokales Gesamtbudget, 512 Tokens Antwortmaximum und Startwert sowie 180 Sekunden Wartezeit zwischen Lesevorgängen. Das Budget sollte zum bereits geladenen Kontext passen. „Standardwerte wiederherstellen“ ändert den Entwurf. Erst Speichern übernimmt das Profil.
 
@@ -106,7 +106,7 @@ Optionale Parameter sind zunächst aus. Nur einschalten, wenn Server und vorgesc
 
 Optional request parameters start disabled. Only opt in when the server and access path support the selected fields. A catalogue alone cannot establish that. Blank fields inherit server defaults. Chat uses streaming. These settings do not change permissions, tools, template, loaded context, memory, GPU or threads. If rejected, disable extra options and save. No automatic retry.
 
-### M3.8.1 · Zugang und Vererbung / Access and inheritance
+### Zugang und Vererbung / Access and inheritance
 
 **DE** · Lokale Werte gelten in James. Individuelle Parameter werden angefordert, ihre tatsächliche Anwendung entscheidet der Server. Geerbte Werte mit Datum sind der letzte bekannte Stand. Einschränkungen eines verwalteten Zugangs haben Vorrang. Gesperrte Parameter sind schreibgeschützt und werden nicht gesendet. Ohne Angaben zum Zugang sind die optionalen Felder lediglich Möglichkeiten des Protokolls.
 
@@ -114,41 +114,41 @@ Optional request parameters start disabled. Only opt in when the server and acce
 
 Optional local deployment metadata in `model-access.json` next to `models.json` is keyed by the exact normalised server base URL. Each entry has an `allowed` list of optional protocol fields, an `observed` date and a `defaults` map from model ID to measured numeric defaults. An empty list disables all optional request fields. The file stays local and is read on service startup. Actual enforcement must also exist at the upstream gateway.
 
-### M3.9 · Gemeinsame Geräte / Shared devices
+### Gemeinsame Geräte / Shared devices
 
 Neue Konten können nach Freigabe gemeinsam eingerichtete Geräte innerhalb der einzelnen Freigaben bedienen. Administratoren können den Zugriff auf Lesen begrenzen oder entziehen. Vorhandene Kontoentscheidungen bleiben erhalten. Nur Administratoren verwalten Geräte, Modelle und Verbindungen. Gespräche bleiben je Konto getrennt. Lange Antworten werden bildweise ausgegeben. Die Diagnose nennt die vom Server bereitgestellte Zwischenmeldung. Markdown wird als sichere Teilmenge ohne HTML angezeigt.
 
 New accounts can control shared devices after approval within each property's permissions. Administrators can limit access to reading or revoke it. Existing access choices are preserved. Only administrators manage devices, models and connections. Conversations remain separate per account. Long answers are rendered in frames. Diagnostics show the progress message provided by the server. Markdown supports a safe subset without HTML.
 
-### M3.10 · Gespräche und Gerätekontext / Conversations and device context
+### Gespräche und Gerätekontext / Conversations and device context
 
 Unter Gespräche lassen sich Titel und Nachrichten durchsuchen. Über Auswählen ein oder mehrere eigene Gespräche markieren und die Löschung bestätigen. Alle eigenen löschen umfasst auch ausgeblendete Suchergebnisse. Langzeiterinnerungen und vorhandene Sicherungen bleiben erhalten.
 
-Weg B ist unter Einstellungen → Verbindungen → ioBroker optional. Nach Auswahl der Kategorie die Kontextfreigabe bewusst aktivieren, Datenpunkte laden und speichern. Nur für einen vertrauenswürdigen Modellzugang verwenden. Die Freigabe erlaubt die Übergabe relevanter Messwerte, Zeitangaben und Quellen an das gewählte Modell. Das lokale Verzeichnis verwendet bestehende Geräte, Räume und Leserechte. Keine zusätzliche Datenbank. Das Modell erhält keine Schreibwerkzeuge. Direkte Aufträge über Weg A bleiben modellfrei.
+Weg B ist unter Einstellungen → Verbindungen → ioBroker optional. Nach Auswahl der Kategorie die Kontextfreigabe bewusst aktivieren, „Datenpunkte laden“ und danach „Konfiguration speichern“ wählen. Nur für einen vertrauenswürdigen Modellzugang verwenden. Die Freigabe erlaubt die Übergabe relevanter Messwerte, Zeitangaben und Quellen an das gewählte Modell. Das lokale Verzeichnis verwendet bestehende Geräte, Räume und Leserechte. Keine zusätzliche Datenbank. Das Modell erhält keine Schreibwerkzeuge. Direkte Aufträge über Weg A bleiben modellfrei.
 
 Search titles and messages under Conversations. Select one or more of your own chats and confirm deletion. Delete all my chats includes conversations hidden by the search. Long-term memories and existing backups are retained.
 
 Path B is optional in Settings → Connections → ioBroker. Select the category, opt in to sharing context, load points and save. Use only with a trusted model endpoint. Relevant readings, times and sources can be sent to the selected model. The local inventory uses existing devices, rooms and read permissions. No extra database or model write tools. Direct actions on path A remain model independent.
 
-### M3.11 · Lesefluss / Reading flow
+### Lesefluss / Reading flow
 
 Der Browser verteilt bereits geprüfte Textblöcke über die Zeit bis zur nächsten Freigabe. Die Ausgabe passt sich dem Empfangstempo an. Bei reduzierter Bewegung, Abschluss oder Abbruch erscheint der freigegebene Rest sofort. Lange Sätze können weiterhin Wartezeiten verursachen.
 
 The browser gradually displays approved text between releases, adapting to the incoming rate. Reduced motion, completion and cancellation flush the approved remainder immediately. Long sentences may still cause pauses.
 
-### M3.12 · Kontext und Recherche / Context and research
+### Kontext und Recherche / Context and research
 
 Direkte Geräteaufträge bleiben lokal. Wer passende Messwerte und Geräteübersichten an das Modell senden möchte, aktiviert den Gerätekontext in der ioBroker-Verbindung. Für Server mit nativen OpenAI-Werkzeugaufrufen kann die Administration zusätzlich beim einzelnen Modell die Lesewerkzeuge einschalten. Das Modell darf damit nach freigegebenen Räumen, Geräteeigenschaften und aktuellen Werten suchen. Eine gesperrte Option erfordert eine geeignete Schnittstelle. Ohne native Werkzeuge kann Core bei ausdrücklichen Inventarfragen selbst eine Übersicht vorbereiten. Dabei werden keine Befehle aus Antworttext ausgeführt.
 
 Direct device commands remain local. Enable device context in the ioBroker connection to share relevant readings and inventory summaries with the model. For servers supporting native OpenAI tool calls, administrators can also enable read tools per model. The model can then query permitted rooms, device properties and current readings. An unavailable option requires a compatible connection. Without native tools, Core can prepare an overview for explicit inventory questions. Plain text never triggers a tool.
 
-### M3.13 · Konten und gemeinsame Einstellungen / Accounts and shared settings
+### Konten und gemeinsame Einstellungen / Accounts and shared settings
 
 **DE** Unter Einstellungen → Allgemein → Mein Konto siehst du die angemeldete Identität und deine Geräteberechtigung. Wähle Deutsch, Englisch oder den Installationsstandard und speichere für dein Konto. Name, Zeitzone und Standardsprache ändern Administratoren unter „Für alle Konten“. Änderungen am Persönlichkeitsprofil betreffen nur das eigene Konto. Konten teilen die eingerichteten Räume und Geräte. Unter Verwaltung wählen Administratoren keinen Gerätezugriff, Lesen oder Bedienen. Ohne Schalt- oder Dimmfreigabe an der jeweiligen Eigenschaft bleibt die Aktion gesperrt. Gespräche bleiben je Konto getrennt. Es ist kein Gedächtnisdienst angebunden.
 
 **EN** Open Settings → General → My account to see your sign-in name and device permission. Choose German, English or the installation default, then save for your account. Administrators set the shared name, time zone and default language under “All accounts”. Personality changes apply only to your own account. Rooms and devices are shared. Administrators can assign no device access, read access or control in Administration. Switching and dimming each require permission on the relevant property. Conversation histories stay separate. No memory service is connected.
 
-### M3.14 · Informationsquellen / Information sources
+### Informationsquellen / Information sources
 
 **DE** Unter Einstellungen → Verbindungen → Informationsquellen die vollständige lokale MCP-HTTPS-Adresse mit Pfad eingeben. Bei Bedarf Bearer-Schlüssel und CA-Zertifikat im PEM-Format angeben. Verbindung prüfen, unterstützte Lesewerkzeuge auswählen und speichern. Für Inventar und Werte ein zusammengehöriges Paar house_references und get_states wählen. Die Freigabe für Mitglieder mit Gerätezugriff gilt für die gesamte Auswahl und ist ab Werk aus. Nur Quellen wählen, die für diese Konten und das Modell bestimmt sind. Bei Änderungen des entfernten Vertrags erneut prüfen. Über Entfernen lässt sich die Verbindung zurücknehmen. Eine unabhängige Simple-API-Verbindung behält Vorrang bei passenden Gerätedaten. Native Recherche erfordert einen kompatiblen, freigegebenen Modellzugang. Sicherungen enthalten lokale Zugangsdaten und sind entsprechend zu schützen.
 
