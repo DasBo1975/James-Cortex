@@ -1,3 +1,9 @@
+# James Cortex · 0.4.0-beta2
+
+DE · Direkte ioBroker-Anbindung über eigenständiges WS, integriertes Pure WebSocket oder Socket.IO und Simple-API. Bewusste Kontowahl. Eingangsmeldungen ohne Schaltbestätigung verhindern die Einrichtung nicht mehr. Die Rücklesekontrolle für Aktionen bleibt erhalten.
+
+EN · Direct ioBroker connection via standalone WS, integrated Pure WebSocket or Socket.IO, and Simple-API. Explicit account choice. Input reports without a command acknowledgement no longer block setup. Commands still require verified readback.
+
 # James Cortex · 0.4.0-beta1
 
 DE · Lokaler Betrieb mit SQLite, optionales PostgreSQL, Benutzerkonten, Geräte, Konversationen, Gedächtnis, Modelle und Sprachdienste. Das Paket enthält geprüfte Installationsdateien und unterstützt die manuelle Versionsprüfung über GitHub, den lokalen Versionsvergleich und die Sicherung vor dem Update. Bereits konfigurierte ioBroker-Pfade bleiben erhalten. Neue Vorschläge verwenden 0_userdata.0.Home-Services.JamesCortex. Gelegentlich unvollständige Spracherkennung bleibt offen.

@@ -132,13 +132,14 @@
             <label for="ioTransport" data-ui="interface"></label>
             <button type="button" class="helpDot" id="ioTransportInfo" aria-controls="ioTransportHelp" aria-expanded="false">i</button>
           </div>
-          <select id="ioTransport"><option value="ws" data-ui="webSocket"></option><option value="simple" data-ui="simpleApi"></option></select>
+          <select id="ioTransport"><option value="ws" data-ui="webSocket"></option><option value="standalone" data-ui="wsStandalone"></option><option value="socketio" data-ui="wsSocketIO"></option><option value="simple" data-ui="simpleApi"></option></select>
           <div id="ioTransportHelp" hidden><p data-ui="wsGuide"></p><p data-ui="simpleGuide"></p></div>
           <div class="general">
             <label><span data-broker="address"></span><input id="ioAddress" type="url" placeholder="https://iobroker.example:8087"></label>
           </div>
           <label class="choice"><input type="checkbox" id="ioAuth" checked><span data-broker="useAuth"></span></label>
           <p data-broker="transport"></p>
+          <label id="ioPrivilege" class="choice" hidden><input type="checkbox" id="ioAllowAdmin"><span id="ioWarning"></span></label>
           <div class="general" id="credentials">
             <label><span data-broker="user"></span><input id="ioUser" autocomplete="off"></label>
             <label><span data-broker="password"></span><input type="password" id="ioPassword" autocomplete="off"></label>

@@ -115,9 +115,7 @@ class Settings:
                 steps.append(t['empty'])
                 return 'pending'
             for name in points:
-                if api.state(name)['ack'] is not True:
-                    steps.append(t['ack'])
-                    return 'pending'
+                api.state(name)  # Command ACK is verified separately by devices.switch.
             steps.append(t['checked'])
             if hasattr(api,'changes'):
                 steps.append(strings(self.general['language'])['ui']['ev']+' · '+str(api.changes))

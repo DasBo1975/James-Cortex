@@ -241,11 +241,12 @@ class BrokerTest(unittest.TestCase):
             self.assertNotIn('tools',bodies[-1])
 
     def test_anonymous(self):
+        self.assertEqual(self.discover(authenticate=False)['error'],'defaultNotice')
         address='http://example.test:8087'
         self.assertEqual(self.discover(address=address,authenticate=False)['error'],'httpWarn')
-        self.assertEqual(self.discover(authenticate=False)['error'],'needsAuth')
+        self.assertEqual(self.discover(authenticate=False,allow_admin=True)['error'],'needsAuth')
         with patch.object(Simple,'_request',return_value={CAT:dict(type='enum')}):
-            self.assertIn(CAT,self.discover(address=address,acceptHttp=True,authenticate=False)['categories'])
+            self.assertIn(CAT,self.discover(address=address,acceptHttp=True,authenticate=False,allow_admin=True)['categories'])
             self.assertFalse(self.server.broker.pending['cfg']['password'])
             self.assertFalse(self.server.broker.pending['cfg']['user'])
 

@@ -1,4 +1,4 @@
-"""Integrated ioBroker Web (pure WebSocket). Only typed operations reach this transport."""
+"""ioBroker standalone WS, integrated Pure WS and Socket.IO over WebSocket. Only typed operations reach this transport."""
 import http.client
 import json
 import queue
@@ -13,7 +13,8 @@ from .direct import Simple, checked_id, AuthenticationFailed, WriteDenied, Denie
 class Web(Simple):
     transport='WebSocket'
 
-    def __init__(self,**cfg):
+    def __init__(self,protocol="ws",**cfg):
+        self.protocol=protocol
         super().__init__(**cfg)
         if self.auth and not self.tls:
             raise AuthenticationFailed()
@@ -33,6 +34,16 @@ class Web(Simple):
             return {}
         conn=http.client.HTTPSConnection(self.host,self.port,timeout=4,context=self.tls)
         try:
+            if self.protocol=='standalone':
+                form=urlencode(dict(username=self.user,password=self.password,client_id='ioBroker',grant_type='password'))
+                conn.request('POST','/oauth/token',form,{'Content-Type':'application/x-www-form-urlencoded'})
+                r=conn.getresponse()
+                if r.status!=200:
+                    raise AuthenticationFailed()
+                token=json.load(r).get('access_token')
+                if not token or not isinstance(token,str) or not token.isprintable():
+                    raise AuthenticationFailed()
+                return {'Cookie':'access_token='+token}
             form=urlencode(dict(username=self.user,password=self.password,origin='/'))
             conn.request('POST','/login',form,{'Content-Type':'application/x-www-form-urlencoded'})
             r=conn.getresponse()
@@ -47,6 +58,24 @@ class Web(Simple):
     def _listen(self,socket,replies):
         try:
             for msg in socket:
+                if self.protocol=='socketio':
+                    if msg.startswith('2'):
+                        socket.send('3'+msg[1:])
+                    elif msg.startswith('43'):
+                        key,sep,body=msg[2:].partition('[')
+                        if sep and key.isdigit():
+                            replies.put((int(key),json.loads('['+body)))
+                    elif msg.startswith('42'):
+                        event=json.loads(msg[2:])
+                        if event[0]=='reauthenticate':
+                            replies.put(('auth',None))
+                            break
+                        if event[0]=='stateChange' and socket is self.socket and event[1] in self.watching:
+                            self.changes+=1
+                            self.last_change=time.time_ns()//1000000
+                    elif msg.startswith(('41','44','1')):
+                        break
+                    continue
                 a=json.loads(msg)
                 if a[0]==1:
                     socket.send('[2]')
@@ -83,9 +112,18 @@ class Web(Simple):
             return
         from websockets.sync.client import connect
         url=('wss' if self.tls else 'ws')+f'://{self.host}:{self.port}/?sid='+secrets.token_hex(10)
+        if self.protocol=='socketio':
+            url=url.split('?')[0]+'socket.io/?EIO=4&transport=websocket&ws=true'
         self.socket=connect(url,ssl=self.tls,proxy=None,open_timeout=10,close_timeout=1,
                             additional_headers=self._login(),max_size=None)
         self.replies=queue.Queue()
+        if self.protocol=='socketio':
+            if not self.socket.recv(timeout=4).startswith('0'):
+                raise ConnectionError()
+            self.socket.send('40')
+            if not self.socket.recv(timeout=4).startswith('40'):
+                raise AuthenticationFailed()
+            self.replies.put(('ready',None))
         self.listener=threading.Thread(target=self._listen,args=(self.socket,self.replies),daemon=True)
         self.listener.start()
         if self.replies.get(timeout=5)[0]!='ready':
@@ -98,14 +136,19 @@ class Web(Simple):
         who=self._value('getUserPermissions').get('user','')
         if self.auth and who!='system.user.'+self.user:
             raise AuthenticationFailed()
-        if not who or who=='system.user.admin':
-            raise Denied()
+        if not who or (not self.auth and auth[1] is True):
+            raise AuthenticationFailed()
+        if who=='system.user.admin' and not self.allow_admin:
+            raise Denied('adminConsent')
         for name in self.watching:
             self._value('subscribe',name)
 
     def _exchange(self,method,*args):
         self.seq+=1
-        self.socket.send(json.dumps([3,self.seq,method,args]))
+        if self.protocol=='socketio':
+            self.socket.send('42'+str(self.seq)+json.dumps([method,*args]))
+        else:
+            self.socket.send(json.dumps([3,self.seq,method,args]))
         key,reply=self.replies.get(timeout=5)
         if key=='auth':
             raise AuthenticationFailed()

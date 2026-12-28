@@ -40,3 +40,44 @@ class TransportTest(unittest.TestCase):
         with patch.object(api,'call',return_value='other.point'):
             with self.assertRaises(Unclear):
                 api.write('lab.lamp',False)
+
+    def test_explicit_admin_needs_consent_and_tls(self):
+        for kind in ('standalone','ws','socketio','simple'):
+            cfg=dict(self.cfg,transport=kind,authenticate=True,user='admin',password='synthetic')
+            self.assertRaises(Denied,client,cfg)
+            self.assertRaises(Denied,client,dict(cfg,allow_admin=True,scheme='http'))
+            self.assertTrue(client(dict(cfg,allow_admin=True)).tls.check_hostname)
+
+    def test_no_retry_after_failed_login(self):
+        for kind in ('standalone','ws','socketio'):
+            api=client(dict(self.cfg,transport=kind,authenticate=True,user='example',password='synthetic'))
+            with patch('http.client.HTTPSConnection') as conn:
+                conn.return_value.getresponse.return_value.status=401
+                self.assertRaises(AuthenticationFailed,api._login)
+                conn.return_value.request.assert_called_once()
+                self.assertEqual(conn.return_value.request.call_args.args[1],
+                                 '/oauth/token' if kind=='standalone' else '/login')
+
+    def test_category_boundary_before_read(self):
+        from james.direct import Direct
+        from unittest.mock import Mock
+        for kind in ('standalone','ws','socketio','simple'):
+            api=client(dict(self.cfg,transport=kind,context_enabled=True))
+            members=['demo.0.alias','demo.0.hidden']
+            raw=dict(type='boolean',role='switch',write=True,read=True)
+            def lookup(i):
+                if i==api.category:
+                    return dict(type='enum',common=dict(members=members.copy()))
+                return dict(type='state',common=dict(raw,alias=dict(id='demo.0.source')) if i==members[0] else raw)
+            api.object=lookup
+            api.state=Mock(side_effect=AssertionError)
+            point=api.snapshot()[members[0]]
+            grants={point['key']:dict(read=True,write=False,device='lamp',room='',name='Lamp',aliases=[],function='state')}
+            direct=Direct(api,None,grants,1,None)
+            self.assertEqual(len(direct.dispatch('catalog')['points']),1)
+            wire=direct.research()['get_states']
+            for name in ('demo.0.other','demo.0.hidden','demo.0.source','system.certificates'):
+                self.assertRaises(Denied,direct.call,wire,dict(ids=[name]))
+            members.clear()
+            self.assertRaises(Denied,direct.call,wire,dict(ids=['demo.0.alias']))
+            api.state.assert_not_called()

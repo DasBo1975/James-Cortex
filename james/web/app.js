@@ -1263,7 +1263,7 @@ function companionPanel(helper){
       version.textContent=ui.helperVersion+' '+data.version;
       if(action!=='preview'){
         active=data.active||'simple';alternate=data.alternate;
-        mode.options[0].textContent=ui.follow+' · '+(active==='ws'?'WebSocket':'Simple-API');
+        mode.options[0].textContent=ui.follow+' · '+(active==='simple'?'Simple-API':'WebSocket');
         mode.value=data.mode||'follow';choose();
         if(!alternate&&data.port&&!portLabel.hidden)port.value=data.port;
         enable.checked=data.enabled;
@@ -1544,15 +1544,17 @@ function brokerPanel(){
     if(e.key==='ArrowDown'&&cats.length){e.preventDefault();expand(true);select.firstElementChild.focus()}
   };
   select.parentElement.addEventListener('keydown',e=>{if(e.key==='Escape'){expand(false);input.focus()}});
-  const transport=$('ioTransport');
+  const transport=$('ioTransport'),consent=$('ioAllowAdmin');
+  const portFor=()=>({ws:8082,standalone:8084,socketio:8082,simple:8087})[transport.value];
+  consent.onchange=invalidate;
   function portHint(){
-    $('ioAddress').placeholder='https://iobroker.example:'+(transport.value==='ws'?8082:8087);
+    $('ioAddress').placeholder='https://iobroker.example:'+portFor();
   }
   transport.onchange=()=>{
     invalidate();portHint();
     if(saved.address){
       const addr=new URL(saved.address);
-      if(transport.value!==(saved.transport||'simple'))addr.port=saved.alternate||(transport.value==='ws'?8082:8087);
+      if(transport.value!==(saved.transport||'simple'))addr.port=saved.alternate||portFor();
       $('ioAddress').value=addr.origin;
     }
     credentials();
@@ -1561,6 +1563,9 @@ function brokerPanel(){
     const h=$('ioTransportHelp');h.hidden=!h.hidden;$('ioTransportInfo').setAttribute('aria-expanded',String(!h.hidden));
   };
   function credentials(){
+    consent.checked=false;
+    $('ioPrivilege').hidden=auth.checked&&$('ioUser').value.trim().toLowerCase()!=='admin';
+    $('ioWarning').textContent=auth.checked?t.adminNotice:t.defaultNotice;
     $('credentials').hidden=!auth.checked;
     if(!auth.checked)$('ioPassword').value='';
     $('ioCert').hidden=/^http:\/\//i.test($('ioAddress').value.trim());
@@ -1578,9 +1583,10 @@ function brokerPanel(){
     $('ioTransportInfo').setAttribute('aria-label',ui.helperGuide);
     $('ioAddress').value=c.address||'';
     $('ioContext').checked=c.context_enabled===true;
-    auth.checked=c.authenticate!==false;credentials();
+    auth.checked=c.authenticate!==false;
     $('ioUser').value=c.user||'';
     $('ioPassword').value='';
+    credentials();
     $('ioPassword').placeholder=c.address?t.saved:'';
     $('ioPem').value=c.pem||'';
     input.value=c.category||'enum.james';
@@ -1632,13 +1638,16 @@ function brokerPanel(){
   $('discover').onclick=()=>{
     const address=$('ioAddress').value.trim();
     const acceptHttp=/^http:\/\//i.test(address);
+    if(!$('ioPrivilege').hidden&&!consent.checked){
+      out.textContent=$('ioWarning').textContent;out.className='error';return;
+    }
     if(acceptHttp&&!confirm(t.httpWarn))return;
     const login=auth.checked?{user:$('ioUser').value.trim(),password:$('ioPassword').value}:{};
     $('ioPassword').value='';
     invalidate();
     const reuse=!!(saved.address&&transport.value!==(saved.transport||'simple')&&auth.checked&&!login.password&&!saved.alternate);
     if(reuse&&!confirm(ui.reuse+' '+address))return;
-    send({action:'discover',transport:transport.value,reuse,address,authenticate:auth.checked,acceptHttp,...login,expected:input.value.trim(),pem:$('ioPem').value});
+    send({action:'discover',transport:transport.value,reuse,address,allow_admin:!$('ioPrivilege').hidden&&consent.checked,authenticate:auth.checked,acceptHttp,...login,expected:input.value.trim(),pem:$('ioPem').value});
   };
   $('connect').onclick=()=>{clear();send({action:'preview',ticket,category:input.value.trim()})};
   $('applyPoints').onclick=()=>send({action:'save',ticket,category:input.value.trim(),context_enabled:$('ioContext').checked});
@@ -1656,7 +1665,7 @@ function brokerPanel(){
     items:()=>{
       if(!saved.address)return [];
       const record=systemItems.find(x=>x.key==='io');
-      return [{id:'io',name:'ioBroker',summary:(saved.transport==='ws'?'WebSocket':'Simple-API')+' · '+saved.category,detail:saved.address,
+      return [{id:'io',name:'ioBroker',summary:(saved.transport==='simple'?'Simple-API':'WebSocket')+' · '+saved.category,detail:saved.address,
         check:record&&{state:record.state,message:record.steps.join(' · '),at:record.at}}];
     },
     edit:()=>{show(saved);form.hidden=false;$('editIO').hidden=true;$('ioAddress').focus()},

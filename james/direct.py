@@ -62,13 +62,16 @@ def input_valid(policy,row):
 
 class Simple:
     """Fixed server-side destination, TLS verification, no redirects and no URL secrets."""
-    def __init__(self, host, port, user, password, category, ca=None, scheme='https', authenticate=True, context_enabled=False):
+    def __init__(self, host, port, user, password, category, ca=None, scheme='https', authenticate=True, context_enabled=False, allow_admin=False):
         if not re.fullmatch(r'[\w.-]+',host) or not 1 <= port <= 65535:
             raise ValueError()
         if scheme not in ('http','https') or type(authenticate) is not bool:
             raise ValueError()
         self.scheme=scheme
-        if authenticate and (not re.fullmatch(r'[\w.-]+',user) or user in ('admin','system.user.admin') or not password):
+        self.allow_admin=allow_admin is True
+        if authenticate and user.lower() in ('admin','system.user.admin') and (not self.allow_admin or scheme!='https'):
+            raise Denied()
+        if authenticate and (not re.fullmatch(r'[\w.-]+',user) or user.startswith('system.user.') or not password):
             raise Denied()
         self.host, self.port = host, port
         self.clock = local()
@@ -186,9 +189,9 @@ class Simple:
 def client(cfg):
     options={k:v for k,v in cfg.items() if k not in ('transport','alternate','identity_port')}
     kind=cfg.get('transport','simple')
-    if kind=='ws':
+    if kind in ('ws','standalone','socketio'):
         from .websocket_io import Web
-        api=Web(**options)
+        api=Web(protocol=kind,**options)
     elif kind=='simple':
         api=Simple(**options)
     else:

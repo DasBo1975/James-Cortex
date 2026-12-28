@@ -70,7 +70,7 @@ class Connection:
         if not c:
             return {}
         other=c.get('alternate',{})
-        return dict(transport=c.get('transport','simple'),alternate=other.get('port'),context_enabled=c.get("context_enabled",False),authenticate=c["authenticate"],address=f"{c['scheme']}://{c['host']}:{c['port']}",user=c['user'],
+        return dict(allow_admin=c.get('allow_admin',False),transport=c.get('transport','simple'),alternate=other.get('port'),context_enabled=c.get("context_enabled",False),authenticate=c["authenticate"],address=f"{c['scheme']}://{c['host']}:{c['port']}",user=c['user'],
                     category=c['category'],pem=Path(c['ca']).read_text() if c.get('ca') else '')
 
     def run(self,data):
@@ -86,6 +86,8 @@ class Connection:
             except Unclear:
                 reason='unsuitable'
             except Denied as exc:
+                if str(exc)=='adminConsent':
+                    return dict(message=labels['defaultNotice'],error='defaultNotice')
                 reason='anonymous' if str(exc)=='Anonymer Zugriff möglich' else 'denied'
             except (ConnectionError,TimeoutError,socket.gaierror):
                 reason='network'
@@ -123,7 +125,7 @@ class Connection:
         if op=='discover':
             self.pending=None
             kind=d.get('transport','simple')
-            if kind not in ('ws','simple'):
+            if kind not in ('ws','standalone','socketio','simple'):
                 return fail('format')
             url=urlparse(d['address'])
             if url.scheme not in ('https','http') or not url.hostname or url.username is not None or url.password is not None or url.path not in ('','/') or url.query or url.fragment or url.port==0:
@@ -133,7 +135,7 @@ class Connection:
                 return fail('format')
             if url.scheme=='http' and d.get('acceptHttp') is not True:
                 return fail('httpWarn')
-            if kind=='ws' and use and url.scheme!='https':
+            if kind!='simple' and use and url.scheme!='https':
                 return fail('wsTLS')
             try:
                 ca=certificate(d.get('pem','').strip(),'io') if url.scheme=='https' else None
@@ -142,6 +144,12 @@ class Connection:
             cfg=dict(host=url.hostname,port=url.port or (443 if url.scheme=='https' else 80),
                      scheme=url.scheme,authenticate=use,user=d.get('user','') if use else '',ca=ca)
             cfg['transport']=kind
+            if d.get('allow_admin') is True:
+                cfg['allow_admin']=True
+            if use and cfg['user'].lower()=='admin' and (not cfg.get('allow_admin') or url.scheme!='https'):
+                return fail('adminNotice')
+            if not use and kind=='simple' and not cfg.get('allow_admin'):
+                return fail('defaultNotice')
             prior=self.config or {}
             peer=prior.get('alternate',{}) if kind!=prior.get('transport','simple') else prior
             same=all(peer.get(k,'simple' if k=='transport' else None)==v for k,v in cfg.items())
@@ -203,8 +211,9 @@ class Connection:
             return fail('wsMismatch')
         rows,preview={},[]
         for name,p in points.items():
-            if api.state(name)['ack'] is not True:
-                return fail('ack')
+            # Discovery proves readability, never a successful action.
+            # Incoming reports can legitimately carry ack=false.
+            api.state(name)
             prior=old.get(p['key'],{}).get('grant') if same else None
             rows[p['key']]=dict(point=p,grant=prior)
             preview.append(dict(id=name,role=p['role'],target=p['target'],assigned=bool(prior)))
